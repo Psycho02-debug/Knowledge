@@ -119,6 +119,9 @@
         body {
             font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
             background: var(--bg-primary);
+            /* Сплошной цвет под градиентом — его iOS показывает над страницей,
+               когда её оттягивают вниз; без него там была белая полоса. */
+            background-color: var(--bg-app-solid);
             color: var(--text-primary);
             min-height: 100vh;
             padding-bottom: 90px;
@@ -128,7 +131,9 @@
         .header {
             background: var(--bg-card);
             color: var(--text-primary);
-            padding: 16px 20px;
+            /* Сверху — безопасная зона: страница идёт под строку состояния
+               (viewport-fit=cover, v179), и без неё шапка пряталась под часы. */
+            padding: calc(16px + var(--safe-top)) 20px 16px;
             position: sticky;
             top: -8px;
             z-index: 100;
@@ -2490,7 +2495,7 @@
             z-index: 200;
             align-items: center;
             justify-content: center;
-            padding: 20px;
+            padding: calc(20px + var(--safe-top)) 20px calc(20px + var(--safe-bottom));
         }
 
         .modal.show {
@@ -4098,11 +4103,11 @@
         .app-shell {
             max-width: 620px;
             margin: 0 auto;
-            padding: 24px 16px 124px;
+            padding: calc(24px + var(--safe-top)) 16px 124px;
         }
 
         .app-shell.compact-shell {
-            padding-top: 18px;
+            padding-top: calc(18px + var(--safe-top));
         }
 
         .app-shell.learning-shell {
@@ -7152,7 +7157,7 @@
 
         @media (max-width: 480px) {
             .app-shell {
-                padding: 20px 14px 118px;
+                padding: calc(20px + var(--safe-top)) 14px 118px;
             }
             .app-title {
                 font-size: 2.6rem;
@@ -7237,7 +7242,7 @@
                 margin-top: -24px;
             }
             .header {
-                padding: 14px 14px;
+                padding: calc(14px + var(--safe-top)) 14px 14px;
             }
             .container {
                 padding: 16px 12px;
