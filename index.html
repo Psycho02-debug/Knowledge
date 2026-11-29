@@ -3178,9 +3178,13 @@
         }
 
         /* §css-quiz — тест по материалу */
+        /* Заливка backwards, а не both: после анимации на блоке не должно
+           оставаться transform. Иначе блок становится опорой для
+           position: fixed, и стрелки ‹ › «Теста» (.term-nav-inline внутри)
+           встают по низу блока, а не экрана — под полоску «домой» (v187). */
         .quiz-area {
             padding: 10px 0;
-            animation: fadeInUp 0.4s ease both;
+            animation: fadeInUp 0.4s ease backwards;
         }
 
         .quiz-progress-bar-wrap {
