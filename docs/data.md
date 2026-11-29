@@ -1,12 +1,12 @@
 # Состояние и данные
 
 > **Когда читать:** правка `state`, полей материала, ключей `localStorage`, индексов слов, записи на диск и запуска.  
-> **Сверено с кодом:** 2026-11-27, версия кэша `zapominalka-v178` — имена функций, полей и классов и номера строк; описание поведения — сверено 2026-11-19, v162. Номера строк — ориентир для v178, ищите по имени функции.  
+> **Сверено с кодом:** 2026-11-29, версия кэша `zapominalka-v183` — имена функций, полей и классов и номера строк; описание поведения — сверено 2026-11-19, v162. Номера строк — ориентир для v183, ищите по имени функции.  
 > **Связано:** [rendering.md](rendering.md) — кто читает данные при отрисовке, [practice.md](practice.md), [audio.md](audio.md) — пометка звука · наверх: [CLAUDE.md](../CLAUDE.md), [ARCHITECTURE.md](../ARCHITECTURE.md)
 
 ## Состояние
 
-### Глобальный объект `state` (≈9395)
+### Глобальный объект `state` (≈10032)
 
 Объявлен через `let`, поэтому в `window` не попадает: из консоли он доступен, а из соседнего `iframe` — только как `frame.contentWindow.eval('state')`.
 
@@ -103,7 +103,7 @@
 | `wordMemorizerProfile` | `{ fullName, region, email, siteLinked, linkedAt }` | `saveProfile()`, сразу |
 | `darkTheme` | `'1'` — глубокая палитра, `'0'` — обычная. Пока ключа нет, тема следует системной | `toggleTheme()`, сразу |
 | `practiceTextScale` | Проценты строкой, например `'115'` | `setPracticeTextScale()`, сразу |
-| `flashcardAutoReveal` | JSON `{ enabled, seconds }` — «⏱ Автооткрытие» в режиме «Карточки»: включено ли и сколько секунд держать оборот (0,5–60, шаг 0,5) | `toggleFlashcardAutoReveal()`, `changeFlashcardAutoRevealSeconds()`, сразу; читает `loadFlashcardAutoReveal()` при запуске |
+| `flashcardAutoReveal` | JSON `{ enabled, seconds }` — «⏱ Автооткрытие» в режиме «Карточки»: включено ли и сколько секунд держать оборот (0,5, 0,7, 1, дальше шаг 0,5 до 5 и 1 до 60; 0,7 — с v183) | `toggleFlashcardAutoReveal()`, `changeFlashcardAutoRevealSeconds()`, сразу; читает `loadFlashcardAutoReveal()` при запуске |
 | `audioPlayerRate` | Скорость плеера озвучки — одно из `AUDIO_PLAYER_RATES`: от `'0.5'` до `'2'`; чужое значение читается как `1` | `setAudioPlayerRate()`, по выбору в списке |
 | `wordMemorizerBuiltInSets` | JSON-массив названий готовых наборов карточек, которые уже предлагались | `ensureBuiltInFlashcardFolders()`, при запуске, только если список изменился |
 
@@ -207,7 +207,7 @@ flushPendingPersistence()   — сбросить всё ожидающее (visi
 
 `lastSavedData` при запуске — это строка, прочитанная из хранилища (`getLocalData().raw`), а не повторная сериализация данных: запись пропускается, только если новые данные совпадают с тем, что уже лежит на диске.
 
-### Запуск: `loadData()` (≈9630)
+### Запуск: `loadData()` (≈10271)
 
 ```
 loadTheme(); loadPracticeTextScale()             — ещё до данных, внизу скрипта
