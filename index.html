@@ -5473,6 +5473,72 @@
             cursor: default;
         }
 
+        /* «↺ Начать заново» и «⏱ Автооткрытие» — одной строкой под подзаголовком. */
+        .flashcard-toolbar-actions {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 12px;
+        }
+
+        .flashcard-toolbar-actions .flashcard-restart-btn {
+            margin-top: 0;
+        }
+
+        .flashcard-auto-ctl {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            flex: 0 0 auto;
+        }
+
+        .flashcard-restart-btn.flashcard-auto-btn.active {
+            border-color: var(--accent-primary);
+            color: var(--accent-primary);
+        }
+
+        .flashcard-auto-step {
+            width: 34px;
+            height: 34px;
+            padding: 0;
+            border-radius: 50%;
+            border: 1px solid var(--border-color);
+            background: none;
+            color: var(--text-primary);
+            font-family: inherit;
+            font-size: 18px;
+            font-weight: 700;
+            line-height: 1;
+            cursor: pointer;
+        }
+
+        .flashcard-auto-step:active {
+            border-color: var(--accent-primary);
+            color: var(--accent-primary);
+        }
+
+        /* Полоска ожидания «Автооткрытия» внизу карточки: убывает ровно за
+           время до перехода. Конечная анимация transform — только на время
+           ожидания. */
+        .flashcard-study-card.is-auto-advancing::after {
+            content: '';
+            position: absolute;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            height: 4px;
+            background: var(--accent-primary);
+            transform-origin: left center;
+            animation: flashcard-auto-bar var(--fc-auto-delay, 2s) linear var(--fc-auto-elapsed, 0s) forwards;
+            pointer-events: none;
+        }
+
+        @keyframes flashcard-auto-bar {
+            from { transform: scaleX(1); }
+            to { transform: scaleX(0); }
+        }
+
         .flashcard-study-progress {
             color: var(--accent-primary);
             font-size: 0.96rem;
@@ -5491,6 +5557,8 @@
         }
 
         .flashcard-study-card {
+            position: relative;
+            overflow: hidden;
             min-height: 420px;
             padding: 26px 22px;
             display: flex;
@@ -7874,12 +7942,14 @@
                 pointer-events: auto;
             }
 
+            /* Слева — до номера и «Сложная / Изменить» справа (≈290px вместе с «←»):
+               с «⏱ Авто − +» половины строки не хватало, название сжималось в «Т…». */
             .flashcard-flip-shell .app-toolbar > div {
                 display: flex;
                 align-items: center;
                 gap: 10px;
                 min-width: 0;
-                max-width: calc(50% - 40px);
+                max-width: calc(100% - 300px);
             }
 
             .flashcard-flip-shell .app-page-title {
@@ -7900,6 +7970,19 @@
                 margin-top: 0;
                 padding: 6px 11px;
                 font-size: 12px;
+            }
+
+            .flashcard-flip-shell .flashcard-toolbar-actions {
+                flex: 0 0 auto;
+                flex-wrap: nowrap;
+                gap: 6px;
+                margin-top: 0;
+            }
+
+            .flashcard-flip-shell .flashcard-auto-step {
+                width: 30px;
+                height: 30px;
+                font-size: 16px;
             }
 
             .flashcard-flip-shell .icon-ghost-btn {
@@ -8428,6 +8511,30 @@
             const prefersDark = typeof window.matchMedia === 'function' &&
                 window.matchMedia('(prefers-color-scheme: dark)').matches;
             document.body.classList.toggle('dark-theme', prefersDark);
+        }
+
+        function normalizeFlashcardAutoRevealSeconds(value) {
+            const number = Number(value);
+            if (!Number.isFinite(number)) return 2;
+            return Math.max(0.5, Math.min(60, Math.round(number * 2) / 2));
+        }
+
+        function loadFlashcardAutoReveal() {
+            try {
+                const saved = JSON.parse(localStorage.getItem('flashcardAutoReveal') || 'null');
+                if (saved && typeof saved === 'object') {
+                    state.flashcardAutoReveal = {
+                        enabled: Boolean(saved.enabled),
+                        seconds: normalizeFlashcardAutoRevealSeconds(saved.seconds)
+                    };
+                }
+            } catch (e) {}
+        }
+
+        function saveFlashcardAutoReveal() {
+            try {
+                localStorage.setItem('flashcardAutoReveal', JSON.stringify(state.flashcardAutoReveal));
+            } catch (e) {}
         }
 
         function loadPracticeTextScale() {
@@ -10009,6 +10116,10 @@
                 courses: false
             },
             flashcardSessionConfig: getDefaultFlashcardSessionConfig(),
+            // «⏱ Автооткрытие» в режиме «Карточки»: «Дальше» сначала показывает
+            // оборот, через seconds секунд — следующая карточка. Живёт в
+            // localStorage 'flashcardAutoReveal', пока пользователь сам не выключит.
+            flashcardAutoReveal: { enabled: false, seconds: 2 },
             flashcardStudyState: getDefaultFlashcardStudyState(),
             courseStudyState: getDefaultCourseStudyState(),
             practiceTextScale: 1,
@@ -13541,7 +13652,10 @@
                         <div class="app-page-title">${escapeHtml(folder.name)}</div>
                         <div class="app-page-subtitle">${escapeHtml(meta.subtitle)}${study.onlyHard === 'super' ? ' Только суперсложные карточки.' : study.onlyHard ? ' Только сложные карточки.' : ''}</div>
                         ${study.mode === 'flashcards' && !study.completed ? `
-                            <button class="flashcard-restart-btn" onclick="restartFlashcardFromStart()" ${study.current === 0 ? 'disabled' : ''} title="Вернуться к первой карточке (R)">↺ Начать заново</button>
+                            <div class="flashcard-toolbar-actions">
+                                <button class="flashcard-restart-btn" onclick="restartFlashcardFromStart()" ${study.current === 0 ? 'disabled' : ''} title="Вернуться к первой карточке (R)">↺ Начать заново</button>
+                                ${renderFlashcardAutoRevealControl()}
+                            </div>
                         ` : ''}
                     </div>
                     <button class="icon-ghost-btn" onclick="goBackToFlashcardFolder()" aria-label="Назад">←</button>
@@ -13841,7 +13955,7 @@
                             <button class="practice-attention-btn" onclick="showEditFlashcardModal(${currentOrderIndex})" title="Изменить карточку (E)">✎ Изменить</button>
                         </div>
                         <!-- На карточке только её текст: подписи «Лицевая/Оборотная сторона» и подсказка «Нажмите…» убраны намеренно. -->
-                        <button class="flashcard-study-card ${study.flipped ? 'is-flipped' : ''}" onclick="flipFlashcard()">
+                        <button class="flashcard-study-card ${study.flipped ? 'is-flipped' : ''}${isFlashcardAutoAdvancePending(study) ? ' is-auto-advancing' : ''}"${getFlashcardAutoAdvanceStyle(study)} onclick="flipFlashcard()">
                             <div class="flashcard-study-text${getFlashcardTextLengthClass(study.flipped ? card.back : card.front)}">${escapeHtml(study.flipped ? card.back : card.front)}</div>
                             ${card.image ? `<img class="flashcard-study-image" src="${card.image}" loading="lazy" decoding="async" alt="">` : ''}
                         </button>
@@ -18989,6 +19103,7 @@
         }
 
         function goBackToFlashcardFolder() {
+            cancelFlashcardAutoAdvance();
             state.view = 'card_folder';
             state.editingFlashcardIndex = null;
             render();
@@ -19800,6 +19915,7 @@
 
         function flipFlashcard() {
             if (state.view !== 'card_study' || state.flashcardStudyState.mode !== 'flashcards') return;
+            cancelFlashcardAutoAdvance();
             state.flashcardStudyState.flipped = !state.flashcardStudyState.flipped;
             render();
         }
@@ -19813,6 +19929,7 @@
             const study = state.flashcardStudyState;
             if (!study || study.mode !== 'flashcards' || study.completed || study.current === 0) return;
             if (!confirm('Начать заново с первой карточки?')) return;
+            cancelFlashcardAutoAdvance();
             study.current = 0;
             study.flipped = false;
             study.currentCardIndex = study.order[0] ?? null;
@@ -19839,9 +19956,112 @@
             hasPendingSaveData = true;
         }
 
+        // «⏱ Автооткрытие». Включено — «Дальше» (кнопка, → или Enter) на закрытой
+        // карточке сначала переворачивает её, а через заданные секунды само
+        // переходит к следующей. Пока идёт ожидание, повторное «Дальше» переходит
+        // сразу; «Назад», «Открыть/Скрыть», тап по карточке, «Начать заново» и
+        // выход из режима ожидание отменяют. Таймер — один setTimeout только на
+        // время ожидания (в простое таймеров нет).
+        let flashcardAutoAdvanceTimer = null;
+
+        function isFlashcardAutoAdvancePending(study) {
+            return Boolean(study && study.autoAdvanceAt && flashcardAutoAdvanceTimer !== null);
+        }
+
+        // Длительность и уже прошедшее время — в разметку карточки: полоска
+        // ожидания (::after) идёт столько же, сколько таймер, и не начинается
+        // заново, если экран пересоберут посреди ожидания.
+        function getFlashcardAutoAdvanceStyle(study) {
+            if (!isFlashcardAutoAdvancePending(study)) return '';
+            const total = Math.max(0, study.autoAdvanceAt - study.autoAdvanceStartedAt);
+            const elapsed = Math.max(0, Math.min(total, Date.now() - study.autoAdvanceStartedAt));
+            return ` style="--fc-auto-delay:${total}ms;--fc-auto-elapsed:-${elapsed}ms"`;
+        }
+
+        function cancelFlashcardAutoAdvance() {
+            if (flashcardAutoAdvanceTimer !== null) {
+                clearTimeout(flashcardAutoAdvanceTimer);
+                flashcardAutoAdvanceTimer = null;
+            }
+            const study = state.flashcardStudyState;
+            if (study) {
+                study.autoAdvanceAt = 0;
+                study.autoAdvanceStartedAt = 0;
+            }
+        }
+
+        function startFlashcardAutoAdvance(study) {
+            cancelFlashcardAutoAdvance();
+            const delay = normalizeFlashcardAutoRevealSeconds(state.flashcardAutoReveal.seconds) * 1000;
+            const expectedCurrent = study.current;
+            study.autoAdvanceStartedAt = Date.now();
+            study.autoAdvanceAt = study.autoAdvanceStartedAt + delay;
+            flashcardAutoAdvanceTimer = setTimeout(() => {
+                flashcardAutoAdvanceTimer = null;
+                const live = state.flashcardStudyState;
+                const stillHere = state.view === 'card_study' && live === study && live.mode === 'flashcards' &&
+                    !live.completed && live.current === expectedCurrent && live.flipped;
+                // Открыто окно (например, «✎ Изменить») — не листаем у него за спиной.
+                if (!stillHere || document.querySelector('.modal.show')) {
+                    study.autoAdvanceAt = 0;
+                    study.autoAdvanceStartedAt = 0;
+                    if (state.view === 'card_study' && live === study) render();
+                    return;
+                }
+                study.autoAdvanceAt = 0;
+                study.autoAdvanceStartedAt = 0;
+                stepFlashcard(1);
+            }, delay);
+        }
+
+        function formatFlashcardAutoRevealSeconds(seconds) {
+            return String(normalizeFlashcardAutoRevealSeconds(seconds)).replace('.', ',');
+        }
+
+        function renderFlashcardAutoRevealControl() {
+            const auto = state.flashcardAutoReveal;
+            const on = Boolean(auto && auto.enabled);
+            return `
+                <span class="flashcard-auto-ctl ${on ? 'is-on' : ''}">
+                    <button class="flashcard-restart-btn flashcard-auto-btn ${on ? 'active' : ''}" onclick="toggleFlashcardAutoReveal()" aria-pressed="${on ? 'true' : 'false'}" title="«Дальше» сначала открывает оборот, потом само переходит к следующей карточке">⏱ ${on ? `Авто ${formatFlashcardAutoRevealSeconds(auto.seconds)} с` : 'Автооткрытие'}</button>
+                    ${on ? `
+                        <button class="flashcard-auto-step" onclick="changeFlashcardAutoRevealSeconds(-1)" aria-label="Меньше секунд">−</button>
+                        <button class="flashcard-auto-step" onclick="changeFlashcardAutoRevealSeconds(1)" aria-label="Больше секунд">+</button>
+                    ` : ''}
+                </span>
+            `;
+        }
+
+        function toggleFlashcardAutoReveal() {
+            state.flashcardAutoReveal.enabled = !state.flashcardAutoReveal.enabled;
+            if (!state.flashcardAutoReveal.enabled) cancelFlashcardAutoAdvance();
+            saveFlashcardAutoReveal();
+            render();
+        }
+
+        // Шаг — полсекунды до 5 с, дальше — секунда; от 0,5 до 60 с.
+        function changeFlashcardAutoRevealSeconds(direction) {
+            const current = normalizeFlashcardAutoRevealSeconds(state.flashcardAutoReveal.seconds);
+            const next = direction > 0
+                ? current + (current < 5 ? 0.5 : 1)
+                : current - (current <= 5 ? 0.5 : 1);
+            state.flashcardAutoReveal.seconds = normalizeFlashcardAutoRevealSeconds(next);
+            saveFlashcardAutoReveal();
+            render();
+        }
+
         function stepFlashcard(direction) {
             if (state.view !== 'card_study' || state.flashcardStudyState.mode !== 'flashcards') return;
             const study = state.flashcardStudyState;
+            if (study.completed) return;
+            const wasWaiting = isFlashcardAutoAdvancePending(study);
+            cancelFlashcardAutoAdvance();
+            if (direction > 0 && !wasWaiting && !study.flipped && state.flashcardAutoReveal.enabled) {
+                study.flipped = true;
+                startFlashcardAutoAdvance(study);
+                render();
+                return;
+            }
             if (direction < 0) {
                 if (study.current === 0) return;
                 study.current -= 1;
@@ -22753,6 +22973,7 @@
         
         loadTheme();
         loadPracticeTextScale();
+        loadFlashcardAutoReveal();
         // Остатки автоматической озвучки (до v138): выбор голоса и скорости.
         // Кэш скачанных нейроголосов удаляет service worker при обновлении.
         try {

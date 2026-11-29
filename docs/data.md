@@ -59,6 +59,7 @@
 | `profile` | Профиль |
 | `flashcardSessionConfig`, `flashcardStudyState`, `courseStudyState` | Сеансы изучения; на диск не пишутся |
 | `practiceTextScale`, `practiceSizeControlOpen` | Размер текста (0.5–1.5) и открыт ли ползунок «Aa» |
+| `flashcardAutoReveal` | `{ enabled, seconds }` — «⏱ Автооткрытие» в режиме «Карточки» (v182); читается при запуске, пишется сразу |
 | `learningGuideOpen` | Раскрытые справки на экране «Обучение» |
 
 ### Переменные вне `state`
@@ -102,6 +103,7 @@
 | `wordMemorizerProfile` | `{ fullName, region, email, siteLinked, linkedAt }` | `saveProfile()`, сразу |
 | `darkTheme` | `'1'` — глубокая палитра, `'0'` — обычная. Пока ключа нет, тема следует системной | `toggleTheme()`, сразу |
 | `practiceTextScale` | Проценты строкой, например `'115'` | `setPracticeTextScale()`, сразу |
+| `flashcardAutoReveal` | JSON `{ enabled, seconds }` — «⏱ Автооткрытие» в режиме «Карточки»: включено ли и сколько секунд держать оборот (0,5–60, шаг 0,5) | `toggleFlashcardAutoReveal()`, `changeFlashcardAutoRevealSeconds()`, сразу; читает `loadFlashcardAutoReveal()` при запуске |
 | `audioPlayerRate` | Скорость плеера озвучки — одно из `AUDIO_PLAYER_RATES`: от `'0.5'` до `'2'`; чужое значение читается как `1` | `setAudioPlayerRate()`, по выбору в списке |
 | `wordMemorizerBuiltInSets` | JSON-массив названий готовых наборов карточек, которые уже предлагались | `ensureBuiltInFlashcardFolders()`, при запуске, только если список изменился |
 
