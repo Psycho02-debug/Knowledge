@@ -11,6 +11,7 @@
     <link rel="apple-touch-icon" href="apple-touch-icon.png">
     <link rel="stylesheet" href="fonts.css">
     <style>
+        /* §css-theme — палитры, переменные, безопасные зоны --safe-* */
         :root {
             /* Безопасные зоны iPhone (вырез, скругления, полоска «домой»).
                Везде пишем var(--safe-*), а не env(): так значения можно подменить
@@ -116,6 +117,7 @@
             -webkit-tap-highlight-color: transparent;
         }
 
+        /* §css-base — body, шапка .header, .container */
         body {
             font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
             background: var(--bg-primary);
@@ -178,6 +180,7 @@
             transform: scale(0.95);
         }
 
+        /* §css-term-header — шапка материала: .term-nav, стрелки между материалами */
         .term-nav {
             display: flex;
             align-items: center;
@@ -316,6 +319,7 @@
             80% { transform: translateX(4px); }
         }
 
+        /* §css-reduced-motion — гашение анимаций */
         @media (prefers-reduced-motion: reduce) {
             *, *::before, *::after {
                 animation-duration: 0.01ms !important;
@@ -324,6 +328,7 @@
             }
         }
 
+        /* §css-no-entry-anim — список классов с анимацией появления */
         /* Обновление внутри уже открытого экрана: гасим анимации появления, чтобы
            каждое касание не перезапускало десятки анимаций. Переходы (hover, нажатие)
            не трогаем — они реагируют на действие пользователя, а не на перерисовку.
@@ -358,6 +363,7 @@
             animation: none !important;
         }
 
+        /* §css-folders — список папок текстов */
         .folder-list {
             display: flex;
             flex-direction: column;
@@ -460,6 +466,7 @@
             transform: scale(0.92);
         }
 
+        /* §css-search — поиск */
         .search-bar {
             position: relative;
             margin-bottom: 18px;
@@ -520,6 +527,7 @@
             display: none;
         }
 
+        /* §css-texts-list — экран «Материалы»: список материалов */
         .text-list {
             display: flex;
             flex-direction: column;
@@ -557,6 +565,7 @@
             text-overflow: ellipsis;
         }
 
+        /* §css-term-card — карточка материала в списке */
         .term-card {
             background: var(--bg-card);
             border-radius: 20px;
@@ -809,6 +818,7 @@
             transform: scale(0.93);
         }
 
+        /* §css-mode-toggle — панель режимов материала */
         .mode-toggle {
             display: flex;
             background: var(--mode-toggle-bg);
@@ -942,6 +952,7 @@
             padding-top: 52px;
         }
 
+        /* §css-narrow-560 — узкий экран: списки и панель режимов */
         /* «Строка по кругу»: в углу три кнопки — «Выделить слова», «Убрать
            выделение» и «Подсказка». На узком экране в один ряд они не встают,
            и «Подсказка» уходит во второй, поэтому сверху отступ на два ряда.
@@ -1089,6 +1100,7 @@
             overflow-wrap: anywhere;
         }
 
+        /* §css-practice — практика: док, текст, кнопки */
         .practice-dock {
             position: fixed;
             left: 0;
@@ -1388,6 +1400,7 @@
             color: #ec4899;
         }
 
+        /* §css-practice-landscape — практика на боку (старые правила) */
         @media (orientation: landscape) and (max-height: 560px) {
             body.practice-layout .header {
                 padding: 8px 14px;
@@ -1462,6 +1475,7 @@
             }
         }
 
+        /* §css-study-canvas — полотно изучения: шапка-значки, док */
         /* ===== Полотно изучения (v163) =====
            Практика (все четыре вида) и «Выбор» — один монолитный экран: шапка,
            текст и док стоят на одном фоне, без рамок, теней и карточки вокруг
@@ -1809,6 +1823,7 @@
             white-space: nowrap;
         }
 
+        /* §css-study-canvas-landscape — полотно на боку */
         @media (orientation: landscape) and (max-height: 560px) {
             /* Высоты мало — шапка в одну строку: назад, название, значки. */
             .header.study-canvas-header {
@@ -1928,6 +1943,7 @@
             white-space: pre-wrap;
         }
 
+        /* §css-words — чипы слов, скрытые, подсказки, фокус */
         .word {
             display: inline;
             padding: 4px 2px;
@@ -2211,6 +2227,7 @@
             }
         }
 
+        /* §css-edit-landscape — «Выбор» на боку */
         @media (orientation: landscape) and (max-height: 560px) {
             .container.edit-shell {
                 padding-bottom: calc(110px + var(--safe-bottom));
@@ -2306,6 +2323,7 @@
             color: #eff7c7;
         }
 
+        /* §css-hints — подсказки и вопросы к словам */
         .hint-reveal-controls {
             display: flex;
             flex-direction: column;
@@ -2438,6 +2456,7 @@
             transform: scale(0.95);
         }
 
+        /* §css-buttons-modals — кнопки окон, модальные окна */
         .btn-save {
             background: var(--gradient-primary);
             color: var(--accent-on-strong);
@@ -2551,6 +2570,7 @@
             resize: vertical;
         }
 
+        /* §css-card-fields — окно карточки: поля, (2)(3)(4), ⇅ */
         /* Поле стороны флеш-карточки с кнопками (2) (3) (4) в правом нижнем углу. */
         .card-field {
             position: relative;
@@ -2727,6 +2747,7 @@
             color: #eff7c7;
         }
 
+        /* §css-game — «Собери текст», окно запуска игр */
         .game-setup-options {
             display: flex;
             flex-direction: column;
@@ -3155,6 +3176,7 @@
             font-weight: 600;
         }
 
+        /* §css-quiz — тест по материалу */
         .quiz-area {
             padding: 10px 0;
             animation: fadeInUp 0.4s ease both;
@@ -3319,6 +3341,7 @@
             box-shadow: 0 0 0 2px var(--accent-primary);
         }
 
+        /* §css-type — «Вписать» (первая копия) */
         /* Type mode styles */
         .type-input-wrap {
             margin-top: 20px;
@@ -3621,6 +3644,7 @@
             margin-right: 6px;
         }
 
+        /* §css-type-copy — «Вписать» (вторая копия — побеждает) */
         /* Type mode styles */
         .type-input-wrap {
             margin-top: 20px;
@@ -3732,6 +3756,7 @@
             color: var(--text-secondary);
         }
 
+        /* §css-matching — «Сопоставление» */
         .matching-area {
             display: flex;
             flex-direction: column;
@@ -3933,6 +3958,7 @@
             box-shadow: 0 1px 3px rgba(0,0,0,0.2);
         }
 
+        /* §css-chooser — экран выбора режима */
         .chooser-term-preview {
             background: var(--bg-card);
             border-radius: 20px;
@@ -4100,6 +4126,7 @@
             transition: color 0.35s;
         }
 
+        /* §css-app-shell — оболочка экранов вкладок, шапка .app-toolbar */
         .app-shell {
             max-width: 620px;
             margin: 0 auto;
@@ -4183,6 +4210,7 @@
             transform: scale(0.94);
         }
 
+        /* §css-home — главная */
         .home-hero {
             background: var(--gradient-primary);
             color: var(--accent-on-strong);
@@ -4771,6 +4799,7 @@
             line-height: 1.35;
         }
 
+        /* §css-learning-hub — «Обучение», папки карточек */
         .learning-choice-stage {
             min-height: calc(100vh - 280px);
             display: flex;
@@ -5159,6 +5188,7 @@
             font-weight: 800;
         }
 
+        /* §css-flashcards — папка карточек: кнопки, список */
         .flashcard-action-strip {
             display: flex;
             gap: 10px;
@@ -5427,6 +5457,7 @@
             background: rgba(181, 204, 113, 0.14);
         }
 
+        /* §css-flashcards-study — изучение карточек: карточка, кнопки */
         .flashcard-study-layout {
             display: flex;
             flex-direction: column;
@@ -5689,6 +5720,7 @@
             font-size: 2.4rem;
         }
 
+        /* §css-termcard — «Карточка термина» */
         /* Карточка «термин ↔ текст»: с лицевой стороны крупное название, чтобы
            его было видно с расстояния, с оборотной — обычный читаемый текст. */
         /* Размер текста карточки задаёт --card-text-scale: своё значение у каждого
@@ -5797,6 +5829,7 @@
             margin: 0;
         }
 
+        /* §css-linecards — «Карточка по строкам», «Вопросы» */
         .linecards-card {
             min-height: 320px;
         }
@@ -5836,6 +5869,7 @@
             color: var(--text-primary);
         }
 
+        /* §css-audio — озвучка и плеер .ap-* */
         /* ——— Озвучка материала: кнопки окна плеера ——— */
         .audio-btn {
             padding: 9px 14px;
@@ -6394,6 +6428,7 @@
             font-variant-numeric: tabular-nums;
         }
 
+        /* §css-numbers — «Номера» */
         /* ▶ у номера строки в режиме «Номера» — запись к этому пункту. */
         .numbers-audio-btn {
             flex: 0 0 auto;
@@ -7140,6 +7175,7 @@
             transform: scale(0.98);
         }
 
+        /* §css-tabbar — нижняя панель вкладок */
         .tabbar {
             position: fixed;
             left: 50%;
@@ -7211,6 +7247,7 @@
             align-items: center;
         }
 
+        /* §css-narrow — узкие экраны 860 и 480 */
         @media (max-width: 860px) {
             .app-shell.learning-shell {
                 max-width: 620px;
@@ -7331,6 +7368,7 @@
             }
         }
 
+        /* §css-courses — курсы */
         /* ===== COURSES ===== */
         .learning-choice-option-courses {
             background: linear-gradient(135deg, rgba(96, 165, 250, 0.12), rgba(59, 90, 130, 0.1));
@@ -7612,6 +7650,7 @@
         .course-task-correct-check { display: flex; align-items: center; justify-content: center; flex: 0 0 auto; }
         .course-task-correct-check input[type="checkbox"] { width: 20px; height: 20px; accent-color: var(--accent-primary); margin: 0; }
 
+        /* §css-landscape — общий альбомный блок v179 */
         /* ===== Альбомная ориентация телефона (v179) =====
            Условие то же, что у остальных альбомных правил: высота экрана
            до 560px — это телефон на боку, а не планшет и не компьютер.
@@ -7902,6 +7941,7 @@
                 padding-bottom: 13px;
             }
 
+            /* §css-flashcards-landscape — «Карточки» на боку */
             /* Режим «Карточки» (v180): карточка — на весь экран, панель вкладок
                спрятана. Сверху поверх карточки — тонкая строка: название,
                «↺ Начать заново», номер, «☆ Сложная», «✎ Изменить», «←».
@@ -8121,6 +8161,7 @@
             }
         }
 
+        /* §css-flashcards-portrait — «Карточки» в книжной */
         /* Режим «Карточки» в книжной (v184, по просьбе пользователя — как экран
            изучения терминов): карточка сплошная на весь экран, без рамки;
            панель вкладок и подзаголовок спрятаны. Сверху тонкий ряд значков:
@@ -8350,6 +8391,7 @@
             }
         }
 
+        /* §css-landscape-narrow — узкий телефон на боку */
         /* Узкий телефон на боку (iPhone SE, mini — уже 840px): в один ряд
            надписи дока практики обрезались бы многоточием. Два ряда: сверху
            вспомогательные кнопки, снизу «‹ главная кнопка ›». */
@@ -8691,6 +8733,7 @@
     </div>
 
     <script>
+        // §js-globals — глобальные переменные, тема, размер текста, настройка «Автооткрытия»
         let searchQuery = '';
         let sortReversed = false;
         // Порядок списка «Карточки в папке»: как у материалов — по времени
@@ -8790,6 +8833,7 @@
             }, 0);
         }
 
+        // §js-material-shape — форма материала, группы скрытых слов
         function ensureTextStudyData(text) {
             if (!text.hiddenWords) text.hiddenWords = [];
             if (!text.revealedWords) text.revealedWords = [];
@@ -8901,6 +8945,7 @@
             return -1;
         }
 
+        // §js-tokens — токены, знаки препинания, ремонт индексов
         function isSlashSeparatorToken(token) {
             return typeof token === 'string' && token.trim() === '/';
         }
@@ -9323,6 +9368,7 @@
             return { tokens, entries };
         }
 
+        // §js-remap — перенос разметки при правке текста
         function buildContentWordIndexMap(oldContent, newContent) {
             const oldData = getContentWordEntries(oldContent);
             const newData = getContentWordEntries(newContent);
@@ -9616,6 +9662,7 @@
             }
         }
         
+        // §js-search — поиск, сортировка, склонения
         function filterTerms(query) {
             const activeElement = document.activeElement;
             const isSearchInputActive = activeElement && activeElement.id === 'termSearchInput';
@@ -9724,6 +9771,7 @@
             return count + ' уроков';
         }
 
+        // §js-normalize — нормализация карточек и курсов
         function normalizeFlashcardCard(card) {
             if (!card || typeof card !== 'object') return null;
             return {
@@ -9985,6 +10033,7 @@
             return changed;
         }
 
+        // §js-defaults — значения по умолчанию, профиль
         function getDefaultFlashcardSessionConfig() {
             return {
                 timerEnabled: false,
@@ -10171,6 +10220,7 @@
             state.studyQueueOriginSubfolder = null;
         }
 
+        // §js-study-queue — очередь изучения
         function setStudyQueueFromVisibleEntries(selectedIndex, originSubfolderIndex) {
             if (!Array.isArray(textsViewEntriesCache) || textsViewEntriesCache.length === 0 || selectedIndex < 0 || selectedIndex >= textsViewEntriesCache.length) {
                 resetStudyQueue();
@@ -10256,6 +10306,7 @@
         }
         
         let authUser = { localOnly: true, first_name: 'Локально' };
+        // §js-state — state и отложенная запись
         let sharedToken = '';
         
         let state = {
@@ -10373,6 +10424,7 @@
             navigator.maxTouchPoints > 0 ||
             'ontouchstart' in window;
 
+        // §js-storage — хранение, запуск, жизненный цикл
         function scheduleIdleTask(task) {
             if (typeof window.requestIdleCallback === 'function') {
                 return window.requestIdleCallback(task, { timeout: 500 });
@@ -10620,6 +10672,7 @@
             });
         }, { passive: true });
 
+        // §js-folder-tree — дерево папок, список материалов
         function ensureFolderShape(folder) {
             if (!folder || typeof folder !== 'object') return null;
             if (!Array.isArray(folder.texts)) folder.texts = [];
@@ -10733,6 +10786,7 @@
             render();
         }
 
+        // §js-stats-prep — статистика, подготовка игры и теста
         function getLocalStats() {
             try {
                 const raw = pendingStatsPayload !== null ? pendingStatsPayload : localStorage.getItem('wordMemorizerStats');
@@ -11078,6 +11132,7 @@
             };
         }
         
+        // §js-render — конвейер отрисовки
         // ——— Точечное обновление DOM вместо полной пересборки ———
         // Присваивание innerHTML уничтожает и заново создаёт каждый узел, поэтому
         // браузер заново разрешает стили для всего поддерева. На длинном тексте это
@@ -11445,6 +11500,7 @@
             else app.style.removeProperty('--dock-space');
         }
 
+        // §js-type — «Вписать», каскад появления
         function renderTypeView() {
             const folder = getCurrentFolder();
             const text = ensureTextStudyData(folder.texts[state.currentText]);
@@ -12117,6 +12173,7 @@
             resetTypeState();
         }
 
+        // §js-set-mode — смена режима, свайп, перетаскивание
         function setMode(mode) {
             resetTermCardFullscreen();
             state.mode = mode;
@@ -12359,6 +12416,7 @@
             render();
         }
         
+        // §js-nav — главная навигация, renderShell
         const optionLetters = ['A', 'B', 'C', 'D'];
         
         function setPrimaryView(view) {
@@ -12508,6 +12566,7 @@
             ];
         }
 
+        // §js-home-hub — главная, хаб, папки карточек
         function renderHomeView() {
             const stats = buildStatsSummary();
             const allMaterials = getAllMaterialEntries();
@@ -13093,6 +13152,7 @@
             `, 'learning', 'compact-shell');
         }
 
+        // §js-courses — курсы
         /* ================= COURSES ================= */
 
         function getTaskCountText(count) {
@@ -13866,6 +13926,7 @@
             render();
         }
 
+        // §js-flashcards-study-view — экраны изучения карточек
         // Класс по длине текста карточки: в альбомной ориентации у карточки
         // фиксированная высота, и длинный ответ набирается мельче (стили — в
         // блоке «Альбомная ориентация телефона»). В книжной класс ни на что не влияет.
@@ -14237,6 +14298,7 @@
             `, 'learning', 'compact-shell');
         }
 
+        // §js-stats-profile — статистика, профиль, список папок
         function renderStatsView() {
             const stats = buildStatsSummary();
             const dayNames = ['Вс', 'Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб'];
@@ -14441,6 +14503,7 @@
             `, 'profile', 'compact-shell');
         }
         
+        // §js-texts-view — экран «Материалы»
         function renderTextsView() {
             const folder = getCurrentFolder();
             const rootFolder = getTopFolder();
@@ -14656,6 +14719,7 @@
             `;
         }
         
+        // §js-chooser — экран выбора режима
         function renderChooserView() {
             const folder = getCurrentFolder();
             const text = folder.texts[state.currentText];
@@ -14823,6 +14887,7 @@
             return getRenderableHiddenIndices(text).filter(idx => !isFocusTargetFullyRevealed(text, idx));
         }
 
+        // §js-practice-focus — фокус в практике
         // Слова, по которым идёт фокус: весь текст по порядку — скрытые, обычные и
         // уже открытые, включая предлоги и союзы. Фокус работает как палец,
         // ведущий по строке: пропуск обычных слов рвал чтение, приходилось
@@ -15039,6 +15104,7 @@
             return true;
         }
 
+        // §js-practice-lines — строки, «Строка по кругу»
         // ——— Строка на экране («Строка по кругу») ———
         // Экран скрытых слов, но на нём одна строка материала. Индексы слов
         // остаются сквозными по всему тексту, поэтому открытые слова и подсказки
@@ -15306,6 +15372,7 @@
             return progress.allRevealed ? '↺ Ещё круг' : 'Открыть все слова';
         }
 
+        // §js-practice-anchor — текст не скачет
         // ——— Чтобы текст в практике не скакал ———
         // Три причины скачков, найденные замером на телефонном экране:
         //
@@ -15462,6 +15529,7 @@
             });
         }
 
+        // §js-hard-words — сложные слова, чип скрытого слова
         // ——— Отметка «сложное слово» ———
         // Долгое нажатие по слову в практике помечает его трудным для запоминания,
         // повторное — снимает отметку. Обработчики висят на документе в единственном
@@ -15582,6 +15650,7 @@
             return `<span class="${className}" data-widx="${wordIndex}"${action ? ` onclick="${action}(${wordIndex})"` : ''}><span class="word-hidden-label">${escapeHtml(String(displayText))}</span></span>`;
         }
 
+        // §js-practice-view — практика и выбор слов
         // Сколько букв открытого текста должно влезать в ряд полотна (см. --fit-c
         // в renderPracticeView). 28 — три русских слова по 8–9 букв с пробелами:
         // при 24 длинные слова («зависимости от возможностей») ещё шли по одному.
@@ -16062,6 +16131,7 @@
             `, practiceParts.join(''));
         }
 
+        // §js-example-linecards — «Пример», «Карточка по строкам»
         function renderExampleView(text) {
             return `
                 ${getTermNavHeader(text)}
@@ -16223,6 +16293,7 @@
             `;
         }
 
+        // §js-numbers — «Номера»
         // ——— Режим «Номера»: видны только номера строк ———
         // Каждая строка материала — свой пункт. Слева номер: свой маркер строки,
         // если он есть («1.», «2)», «—»), иначе порядковый «N.». Текста не видно
@@ -16403,6 +16474,7 @@
             `;
         }
 
+        // §js-audio — озвучка и плеер
         // ——— Озвучка материала: свои записи и аудиофайлы ———
         // Звук к материалу — своя запись с микрофона или готовый аудиофайл
         // (например, скачанный из сервиса озвучки) ко всему тексту сразу
@@ -18044,6 +18116,7 @@
             return false;
         }
 
+        // §js-termcard — «Карточка термина», «Вопросы к термину»
         // ——— Карточка «термин ↔ текст» ———
         // Самый простой формат изучения: с лицевой стороны только название термина,
         // с оборотной — весь его текст целиком, без скрытых слов. Ничего создавать
@@ -18400,6 +18473,7 @@
             `;
         }
 
+        // §js-game-quiz — «Собери текст», тесты
         function renderGameView(text) {
             const gs = state.gameState;
             
@@ -18686,6 +18760,7 @@
         let gameSetupType = null;
         let gameSelectedTerms = [];
         let transferSelectedTerms = [];
+        // §js-game-setup — окно запуска игр, перенос в модуль
         let transferSearchQuery = '';
 
         function openGameSetup(type) {
@@ -19027,6 +19102,7 @@
             render();
         }
         
+        // §js-matching — статистика, «Сопоставление», правка из списка
         async function recordStudyStats(mode, total, correct) {
             const stats = getLocalStats();
             if (!Array.isArray(stats.sessions)) stats.sessions = [];
@@ -19298,6 +19374,7 @@
             render();
         }
         
+        // §js-flashcards — открытие папок, движок карточек
         function openFolder(index) {
             resetTextsSelectionState();
             state.learningBranch = 'texts';
@@ -20491,6 +20568,7 @@
             }
         }
 
+        // §js-text-nav — навигация по текстам
         function openSubfolder(index) {
             const root = getTopFolder();
             if (!root || !root.subfolders[index]) return;
@@ -20693,6 +20771,7 @@
         // остаются как есть; для атрибутов есть escapeHtmlAttr.
         const ESCAPE_HTML_TEST = /[&<>\u00A0]/;
         const ESCAPE_HTML_RE = /[&<>\u00A0]/g;
+        // §js-escape — экранирование, переход между материалами
         const ESCAPE_HTML_MAP = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '\u00A0': '&nbsp;' };
 
         function escapeHtml(str) {
@@ -20756,6 +20835,7 @@
             }
         }
 
+        // §js-description — поле описания, автонумерация
         function handleDescriptionFocus(el) {
             if (!el.value) {
                 el.value = '1. ';
@@ -20843,6 +20923,7 @@
             insertNextListNumber(event.target);
         }
 
+        // §js-transfer — форматы переноса, копирование
         function buildProcessedDescriptionExport(text) {
             const words = text.content.split(/(\s+)/);
             const hiddenSet = new Set(text.hiddenWords || []);
@@ -21255,6 +21336,7 @@
             };
         }
 
+        // §js-modals-open — вставка в поля, открытие окон
         function handleTitleFieldPaste(event) {
             const clipboardData = event.clipboardData || window.clipboardData;
             const rawText = clipboardData ? clipboardData.getData('text') : '';
@@ -21551,6 +21633,7 @@
 
         /* ================= ЗАГРУЗКА СПИСКА КАРТОЧЕК ================= */
 
+        // §js-flashcard-import — загрузка списка карточек
         // Формат намеренно самый простой из возможных: сверху лицевая сторона,
         // под ней оборотная, между карточками пустая строка. Его легко надиктовать
         // нейросети, легко проверить глазами и невозможно перепутать местами.
@@ -22214,6 +22297,7 @@
             document.getElementById('textModal').classList.add('show');
         }
         
+        // §js-modals-close — закрытие окон, Escape
         function closeModal(id) {
             const modal = document.getElementById(id);
             modal.classList.remove('show');
@@ -22397,6 +22481,7 @@
         document.addEventListener('mousedown', cancelModalShortcut, true);
         window.addEventListener('blur', cancelModalShortcut);
 
+        // §js-save — сохранение из окон, порядок папок
         function saveFolder() {
             const name = document.getElementById('folderName').value.trim();
             if (!name) return;
@@ -22680,6 +22765,7 @@
             delete text.hintTypes[index];
         }
 
+        // §js-edit-words — «Выбор»: отметка, скрытие, вопросы
         function toggleMark(index) {
             const text = ensureTextStudyData(getCurrentFolder().texts[state.currentText]);
             const words = text.content.split(/(\s+)/);
@@ -22937,6 +23023,7 @@
             render();
         }
         
+        // §js-reveal — раскрытие и подсказки
         // Слово, с которым игрок работает прямо сейчас: подсвеченное фокусом, а если
         // фокус выключен — первое ещё не открытое по порядку текста. Слова открывают
         // нажатием сверху вниз, поэтому застревают обычно именно на нём. К этому
@@ -23209,6 +23296,7 @@
         loadTheme();
         loadPracticeTextScale();
         loadFlashcardAutoReveal();
+        // §js-startup — запуск, диспетчер клавиатуры, loadData
         // Остатки автоматической озвучки (до v138): выбор голоса и скорости.
         // Кэш скачанных нейроголосов удаляет service worker при обновлении.
         try {

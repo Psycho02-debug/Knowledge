@@ -2,7 +2,7 @@
 
 Обзор для того, кто открывает проект без истории переписки: из чего он состоит, где что лежит в `index.html`, какие есть экраны и режимы, как устроены офлайн и зависимости, какие известны риски. Подсистемы подробно — в [docs/](docs/) (список — §2), правила и маршрут «задача → документ» — в [CLAUDE.md](CLAUDE.md), поведение для пользователя — в [README.md](README.md).
 
-**Сверено с кодом 2026-11-29** (карта кода, имена и номера строк — v183; описание поведения — 2026-11-19, v162, ссылка на «Док практики» — 2026-11-22, v173; стили альбомной ориентации и безопасных зон — 2026-11-29, v179–v181; книжная раскладка «Карточек» — 2026-11-29, v184)**:** версия кэша `zapominalka-v183`, `index.html` — 23 496 строк, 1,18 МБ (по сети около 230 КБ: GitHub Pages отдаёт его сжатым gzip). Номера строк — ориентир для v183: файл правится постоянно, ищите по имени — `grep -n "function имя(" index.html`; как пересчитать номера во всех документах разом — [docs/workflow.md](docs/workflow.md), «Пересчёт номеров строк».
+**Версия:** v185 (2026-11-29), `index.html` — около 23 800 строк, 1,2 МБ (по сети около 230 КБ: GitHub Pages отдаёт его сжатым gzip). Номеров строк в документах нет: место в коде задаётся **меткой** `§…` (комментарий в `index.html`, `grep -n "§css-flashcards-study" index.html`) или именем функции (`grep -n "function имя(" index.html`). Карта экранов — [docs/screens.md](docs/screens.md), общий облик — [docs/design.md](docs/design.md), типичные просьбы — [docs/requests.md](docs/requests.md).
 
 ---
 
@@ -58,6 +58,9 @@
 | `icon-192.png`, `icon-512.png`, `apple-touch-icon.png` | Иконки | Редко |
 | `CLAUDE.md` | Основной контекст: правила каждой правки, маршрут «задача → документ», ключевые инварианты. Загружается в каждую сессию — держать коротким | Новая общая ловушка, новый документ |
 | `ARCHITECTURE.md` | Этот файл: обзор, карта `index.html`, экраны и режимы, service worker, зависимости, риски | При изменении структуры |
+| `docs/screens.md` | **Карта экранов**: слова пользователя → `view`/`mode` → функция → метки стилей → ключ `dev.open` → документ; окна; все метки `§` | Новый экран, режим, окно, метка |
+| `docs/design.md` | Общий облик: палитра, размеры, образцы экранов (оболочка вкладок, полотно, карточка на весь экран…), кнопки, где писать правила ориентации | Новый образец или общее правило вида |
+| `docs/requests.md` | Типичные просьбы пользователя → порядок действий; таблица «что поменялось → какой документ обновить» | Новый вид просьбы |
 | `docs/data.md` | `state`, переменные вне него, ключи `localStorage`, схема данных и материала, индексы слов, запись на диск, запуск | Новое поле, ключ, переменная |
 | `docs/rendering.md` | Конвейер отрисовки и патч DOM, анатомия чипа слова, «текст не скачет», длинные списки, экранирование | Правка отрисовки, стилей практики, анимаций |
 | `docs/input.md` | Глобальные слушатели, порядок проверок диспетчера клавиатуры, модальные окна, фокус поля | Новая клавиша, слушатель, окно |
@@ -68,6 +71,7 @@
 | `docs/flashcards.md` | Флеш-карточки, курсы, статистика, главная, профиль | Правка этих разделов |
 | `docs/performance.md` | Требования к батарее и скорости, как мерить, история оптимизаций с замерами | Новая оптимизация или замер |
 | `docs/workflow.md` | Проверка правок, стиль кода, рецепты изменений, мёртвый код, команды для ориентирования | Новый приём проверки или рецепт |
+| `dev/` | Инструменты проверки, не часть приложения (service worker их не кэширует): `check.sh`, `serve.sh`, `fixtures.js`, `bump.sh`, `deploy-check.sh` — [docs/workflow.md](docs/workflow.md) | Новый экран — ключ в `fixtures.js` |
 | `README.md` | Возможности и клавиши — для пользователя | Новая функция или клавиша |
 | `.gitignore` | `.DS_Store` и `graphify-out/` | — |
 | `graphify-out/` | Не в git. Граф graphify, обновляется `graphify update .`. Разбирает только `.md`, `sw.js` и `manifest.json`, но не `index.html` — для кода нужен `grep` | Сам |
@@ -80,87 +84,90 @@
 
 ## 3. Внутреннее устройство `index.html`
 
-| Строки (≈ v183) | Что там |
+| Часть | Что там |
 |---|---|
-| 1–12 | `<head>`: viewport без масштабирования, manifest, мета-теги для iOS, `fonts.css` |
-| 13–8144 | `<style>` — все стили, около 8 тысяч строк |
-| 8150 | `<div id="app"></div>` — пустой: экран целиком рисует `render()` при запуске. Раньше здесь лежал устаревший снимок экрана папок — его убрали, он лишь разбирался, начинал анимацию и тут же стирался |
-| ≈8152–8461 | Четырнадцать модальных окон статичной разметкой (список — [docs/input.md](docs/input.md), «Модальные окна») |
-| 8464–23486 | Основной `<script>`. В конце — `loadTheme()` (22980), главный диспетчер клавиатуры (22991) и `loadData()` (23485) |
-| 23489–23495 | Второй `<script>`: регистрация service worker по событию `load` |
+| `<head>` | viewport без масштабирования, manifest, мета-теги для iOS, `fonts.css` |
+| `<style>`, от `§css-theme` до `§css-landscape-narrow` | все стили, около 8 тысяч строк; метки областей — «Стили» ниже и [docs/screens.md](docs/screens.md), «Все метки» |
+| `<div id="app"></div>` | пустой: экран целиком рисует `render()` при запуске. Раньше здесь лежал устаревший снимок экрана папок — его убрали, он лишь разбирался, начинал анимацию и тут же стирался |
+| 14 модальных окон | статичная разметка сразу после `#app` (список — [docs/screens.md](docs/screens.md), «Окна») |
+| основной `<script>`, от `§js-globals` до `§js-startup` | весь код; в конце (`§js-startup`) — `loadTheme()`, главный диспетчер клавиатуры и `loadData()` |
+| второй `<script>` | регистрация service worker по событию `load` |
 
 ### Стили
 
-- `:root` (≈14) — палитра «тёмная оливковая», переменные `--bg-*`, `--text-*`, `--accent-*`, `--gradient-*`, `--shadow-*`.
-- `body.dark-theme` (≈70) — вторая палитра, ещё глубже. Светлой темы нет: обе тёмные.
-- `@media (prefers-reduced-motion: reduce)` (≈319) — гасит анимации.
-- `#app.no-entry-anim` (≈343) — выключает анимации появления при обновлении того же экрана; с v168 перечисляет 15 классов с анимацией, новый класс с анимацией появления — туда же ([rendering.md](docs/rendering.md)).
-- Чипы слов: `.word`, `.word.hidden-word`, `.has-letters`, `.has-custom-hint`, `.hard-word`, `.practice-focus-active` и затухание соседей в режиме фокуса — ≈1931–2140.
-- Безопасные зоны iPhone (v179): переменные `--safe-top/right/bottom/left` в `:root` (≈18) = `env(safe-area-inset-*, 0px)`; в правилах везде `var(--safe-*)`, а не `env()` — при проверке в браузере их подменяют на `<html>` ([workflow.md](docs/workflow.md)). `viewport-fit=cover` в `<meta name="viewport">` — страница на весь экран, иначе iOS в альбомной оставляет пустые поля по бокам. Из-за неё же страница и в книжной заходит под строку состояния: всё, что стоит у верхнего края, обязано прибавлять `var(--safe-top)` — `.header` (`calc(16px + safe-top)`, на узких 14px), `.app-shell` и `.compact-shell`, `.modal`, шапка полотна, `.termcard-fs-top` (v181: в v179–v180 шапка папки и других экранов пряталась под часами). У `body` под градиентом — сплошной `background-color`: его iOS показывает над страницей при оттягивании, без него там была белая полоса.
-- Альбомная ориентация: `@media (orientation: landscape) and (max-height: 560px)` — старые правила практики (≈1391), полотна изучения (≈1812), «Выбора» (≈2214) и **общий блок v179 в конце стилей** (≈7615, `/* ===== Альбомная ориентация телефона (v179) =====`): безопасные зоны у шапок, контейнеров и закреплённых панелей, вертикальная панель вкладок `.tabbar` слева (`--rail-w`, `--rail-x`, `--rail-space`), ширина `.container` 880px, сетки выбора режима, окна с прокруткой, док практики в один ряд, раскладка режима «Карточки» (`.flashcard-flip-shell`, v180: карточка на весь экран, панель вкладок скрыта, кнопки поверх карточки), компактные шапки остальных режимов карточек, варианты ответа в две колонки. Сразу за ним — узкий телефон на боку `and (max-width: 840px)` (≈8127): док практики в два ряда. Блок стоит последним намеренно и перекрывает правила выше; новые альбомные правки — туда же.
-- Режим «Вписать» — `/* Type mode styles */` ≈3322 и его копия ≈3624, карточка термина — ≈5696 (`.termcard-*`), режим «Номера» — ≈6398 (`.numbers-*`), курсы — ≈7334 (`/* ===== COURSES ===== */`).
-- Узкие экраны — `@media (max-width: 860px)` (≈7214) и `(max-width: 480px)` (≈7226).
+- `:root` (`§css-theme`) — палитра «тёмная оливковая», переменные `--bg-*`, `--text-*`, `--accent-*`, `--gradient-*`, `--shadow-*`.
+- `body.dark-theme` (`§css-theme`) — вторая палитра, ещё глубже. Светлой темы нет: обе тёмные.
+- `@media (prefers-reduced-motion: reduce)` (`§css-reduced-motion`) — гасит анимации.
+- `#app.no-entry-anim` (`§css-no-entry-anim`) — выключает анимации появления при обновлении того же экрана; с v168 перечисляет 15 классов с анимацией, новый класс с анимацией появления — туда же ([rendering.md](docs/rendering.md)).
+- Чипы слов: `.word`, `.word.hidden-word`, `.has-letters`, `.has-custom-hint`, `.hard-word`, `.practice-focus-active` и затухание соседей в режиме фокуса — `§css-words`.
+- Безопасные зоны iPhone (v179): переменные `--safe-top/right/bottom/left` в `:root` (`§css-theme`) = `env(safe-area-inset-*, 0px)`; в правилах везде `var(--safe-*)`, а не `env()` — при проверке в браузере их подменяют на `<html>` ([workflow.md](docs/workflow.md)). `viewport-fit=cover` в `<meta name="viewport">` — страница на весь экран, иначе iOS в альбомной оставляет пустые поля по бокам.
+  - Из-за неё же страница и в книжной заходит под строку состояния: всё, что стоит у верхнего края, обязано прибавлять `var(--safe-top)` — `.header` (`calc(16px + safe-top)`, на узких 14px), `.app-shell` и `.compact-shell`, `.modal`, шапка полотна, `.termcard-fs-top` (v181: в v179–v180 шапка папки и других экранов пряталась под часами).
+  - У `body` под градиентом — сплошной `background-color`: его iOS показывает над страницей при оттягивании, без него там была белая полоса.
+- Альбомная ориентация: `@media (orientation: landscape) and (max-height: 560px)` — старые правила практики (`§css-practice-landscape`), полотна изучения (`§css-study-canvas-landscape`), «Выбора» (`§css-edit-landscape`) и **общий блок v179 в конце стилей** (`§css-landscape`): безопасные зоны у шапок, контейнеров и закреплённых панелей, вертикальная панель вкладок `.tabbar` слева (`--rail-w`, `--rail-x`, `--rail-space`), ширина `.container` 880px, сетки выбора режима, окна с прокруткой, док практики в один ряд, раскладка режима «Карточки» (`§css-flashcards-landscape`, v180: карточка на весь экран, панель вкладок скрыта, кнопки поверх карточки), компактные шапки остальных режимов карточек, варианты ответа в две колонки.
+  - Сразу за ним — книжная раскладка «Карточек» `@media (orientation: portrait)` (`§css-flashcards-portrait`, v184) и узкий телефон на боку `and (max-width: 840px)` (`§css-landscape-narrow`): док практики в два ряда. Блок стоит последним намеренно и перекрывает правила выше; новые альбомные правки — туда же.
+- Режим «Вписать» — `§css-type` и его копия `§css-type-copy` (побеждает), карточка термина — `§css-termcard` (`.termcard-*`), режим «Номера» — `§css-numbers` (`.numbers-*`), курсы — `§css-courses`. Остальные области — [docs/screens.md](docs/screens.md), «Все метки».
+- Узкие экраны — `@media (max-width: 860px)` и `(max-width: 480px)` (`§css-narrow`), `(max-width: 560px)` (`§css-narrow-560`).
 
-> **Ловушка: селекторы повторяются.** Девятнадцать селекторов верхнего уровня объявлены дважды. Например, блок `/* Type mode styles */` скопирован целиком (≈3322 и ≈3624): `.type-input-wrap`, `.type-input-field` и соседние. При одинаковой специфичности побеждает последнее объявление. Перед правкой стиля найдите **все** вхождения селектора.
+> **Ловушка: селекторы повторяются.** Девятнадцать селекторов верхнего уровня объявлены дважды. Например, блок `/* Type mode styles */` скопирован целиком (`§css-type` и `§css-type-copy`): `.type-input-wrap`, `.type-input-field` и соседние. При одинаковой специфичности побеждает последнее объявление. Перед правкой стиля найдите **все** вхождения селектора.
 
 ### Основной скрипт по областям
 
-Порядок в файле — исторический, а не логический. Таблица идёт сверху вниз; крупные разделы помечены в коде заголовками `// ——— Название ———` (их список: `grep -n "^        // ——— " index.html`).
+Порядок в файле — исторический, а не логический. Таблица идёт сверху вниз; каждая строка — метка `// §js-…` в начале области (`grep -n "§js-" index.html`), область тянется до следующей метки. Внутри областей крупные разделы помечены заголовками `// ——— Название ———` (`grep -n "^        // ——— " index.html`).
 
-| Строки (≈ v183) | Область | Ключевые функции |
+| Метка | Область | Ключевые функции |
 |---|---|---|
-| 8464–8563 | Глобальные переменные списка, тема, размер текста | `toggleTheme`, `loadTheme`, настройка «⏱ Автооткрытия» (`normalizeFlashcardAutoRevealSeconds`, `loadFlashcardAutoReveal`, `saveFlashcardAutoReveal`), `loadPracticeTextScale`, `getTermCountText` |
-| 8564–8674 | Форма материала, группы скрытых слов | `ensureTextStudyData`, `getHiddenWordGroups`, `computeHiddenWordGroups`, `getHiddenWordGroupByIndex`, `renderGroupsMemo` |
-| 8675–9096 | Классификация токенов, отделение знаков препинания, ремонт индексов (`// ——— Починка съехавшей разметки`) | `isPunctuationToken`, `isNumericListMarkerToken`, `isSlashSeparatorToken`, `splitEdgePunctuation`, `splitEdgeToken`, `repairWordIndexAlignment`, `applyPunctuationSplitToText`, `normalizeAllMaterialsPunctuation` |
-| 9097–9389 | Перенос разметки при правке текста, объединение слов в вопросах | `buildContentWordIndexMap`, `remapProcessedTextState`, `updateMaterialContentPreservingProcessing`, `getRenderableHiddenIndices`, `buildBatchHintUnits`, `mergeBatchHintWithNext` |
-| 9390–9497 | Поиск, сортировка, склонения | `filterTerms`, `clearSearch`, `toggleSort`, `getAllMaterialEntries`, `getCardCountText` |
-| 9498–9758 | Нормализация карточек и курсов, встроенный набор карточек | `normalizeFlashcardCard/Folder/FoldersTree`, `normalizeCourseTask/Lesson/Folder/FoldersTree`, `getDefaultCourseStudyState`, `getBuiltInFlashcardFolders`, `ensureBuiltInFlashcardFolders` |
-| 9759–9944 | Значения по умолчанию, иконки, профиль | `getDefaultFlashcardSessionConfig`, `getDefaultFlashcardStudyState`, `getDefaultProfile`, `getLocalProfile`, `saveProfile`, `linkAccountWithSite` |
-| 9945–10031 | Очередь изучения: порядок перехода между материалами | `setStudyQueueFromVisibleEntries`, `getStudyNavigationMeta`, `getStudyNavigationTarget`, `applyStudyNavigationTarget` |
-| 10032–10146 | **`state`** и переменные отложенной записи | `state`, `lastSavedData`, `renderQueuedWhileHidden`, `lastRenderSignature`, `HAS_TOUCH_INPUT` |
-| 10147–10393 | Хранение и запуск, слушатели жизненного цикла, папка при запуске | `scheduleIdleTask`, `flushSaveData`, `flushLocalStats`, `flushPendingPersistence`, `getLocalData`, `loadData`, `openStartupFolder`, `saveData` |
-| 10394–10506 | Дерево папок, записи списка материалов | `ensureFolderShape`, `normalizeFoldersTree`, `getTopFolder`, `getCurrentFolder`, `getCurrentFolderTitle`, `buildTextsViewEntries`, `getTextLocationFromListIndex`, `shuffleVisibleTexts` |
-| 10507–10851 | Статистика, мелкие помощники, подготовка «Игры» (в том числе `// ——— «Собери текст по строкам»`) и «Теста» | `getLocalStats`, `saveLocalStats`, `buildStatsSummary`, `getFirstLettersOnly`, `getMaxHintLetters`, `shuffleArray`, `initGame`, `initQuiz` |
-| 10852–11218 | **Конвейер отрисовки** | `syncElementAttributes`, `patchChildNodes`, `setAppHtml` (с пропуском неизменённых строк текста: `buildKeptLinesHtml`, `restoreKeptLines`), `render`, `renderScreen`, `syncDockSpacing`; строки текста собирает `withTextLines` (≈9056) |
-| 11219–11890 | Режим «Вписать», раскладка клавиатуры, каскад появления карточек | `renderTypeView`, `normalizeTypeWord`, `convertKeyboardLayout`, `typeWordMatches`, `getTypeSequenceTokens`, `evaluateTypedWords`, `checkTypeWord`, `focusTypeField`, `syncTypeTextClamp`, `toggleTypeFocusLine`, `compactMarkup`, `getTermCardEntryDelay` |
-| 11891–12134 | Смена режима, свайп и перетаскивание карточек, пометка сложных материалов | `setMode`, `initTermCardSwipe`, `initDragReorder`, `toggleAttention`, `resetAllAttention`, `toggleDifficultFilter` |
-| 12135–12281 | Главная навигация и нижняя панель вкладок | `setPrimaryView`, `handlePrimaryCreateAction`, `openLearningBranch`, `renderBottomNav`, `renderShell` |
-| 12282–12866 | Главная, «База знаний», хаб обучения, папки карточек | `renderHomeView`, `renderSharedView`, `renderLearningHubView`, `renderFlashcardFoldersView`, `renderFlashcardFolderView` |
-| 12867–13639 | Курсы: действия, экраны, окна | `openCourseLesson`, `submitCourseQuizChoice`, `selectCourseMatchTerm`, `renderCourseFoldersView`, `renderCourseFolderView`, `renderCourseLessonEditView`, `renderCourseLessonView`, `saveCourseLesson`, `saveCourseTask` |
-| 13640–14010 | Экраны изучения карточек | `renderFlashcardModeToolbar` (шапка, «↺ Начать заново», «⏱ Автооткрытие»), `getFlashcardTextLengthClass` (мельче длинный текст в альбомной), `renderFlashcardModeComplete`, `renderFlashcard{Learn,Write,Test,Match,Browse}Body`, `renderFlashcardStudyView` |
-| 14011–14214 | Статистика, экспорт папки в JSON, список папок, профиль | `renderStatsView`, `shareFolder`, `renderFoldersView`, `renderProfileView` |
-| 14215–14429 | **Экран «Материалы»** (список материалов папки) | `renderTextsView` |
-| 14430–14611 | Экран материала (выбор режима), шапка термина | `renderChooserView`, `navigateChooser`, `getTermNavHeader` |
-| 14612–14812 | Фокус в практике | `getPracticeFocusTargets`, `getPracticeFocusSpan`, `advancePracticeFocus`, `focusNextPracticeWord` |
-| 14813–15079 | Строка на экране, «Строка по кругу», выделение слов в круге | `getPracticeLines`, `getPracticeLineRange`, `stepPracticeLine`, `practiceCircleStep`, `togglePracticeCircleLine`, `toggleCirclePicking`, `clearCirclePicks` |
-| 15080–15235 | Чтобы текст в практике не скакал | `syncPracticeTextAnchor`, `capturePracticeScrollAnchor`, `restorePracticeScrollAnchor`, `keepFocusedSpanInView` (v174) |
-| 15236–15360 | Отметка «сложное слово», чип скрытого слова | `toggleHardWord`, `startHardPress`, `renderPracticeHiddenWord` |
-| 15361–15835 | **Практика и выбор слов** | `renderPracticeView`: режимы `edit` и `practice`, а для остальных — диспетчер |
-| 15836–15996 | Пример, карточки по строкам | `renderExampleView`, `buildLineCards`, `renderLineCardsView` |
-| 15997–16176 | Режим «Номера» | `buildNumbersLines`, `renderNumbersView` |
-| 16177–17817 | **Озвучка**: хранение, запись, загрузка файла, воспроизведение, плеер (окно, управление, скорость, обновление во время игры, границы блоков, поиск пауз, дорожка под пальцем) | `openAudioDb`, `saveAudioClip`, `startAudioRecording`, `chooseAudioFile`, `getAudioPlayer`, `openAudioPlayer`, `renderAudioPlayer`, `setAudioRateMenu`, `findAudioPauses`, `onAudioTrackPointerDown` |
-| 17818–18173 | Карточка «термин ↔ текст» (размер текста, полноэкранный режим), вопросы к термину | `formatContentForReading`, `setTermCardTextScale`, `enterTermCardFullscreen`, `renderTermCardView`, `saveQuestionEntry`, `renderQuestionsView` |
-| 18174–18461 | «Собери текст», тест по материалу, тест по папке | `renderGameView`, `renderQuizView`, `selectQuizOption`, `renderFolderQuizView` |
-| 18462–18800 | Окно запуска игр, перенос материалов в модуль, логика теста по папке | `openGameSetup`, `startGameWithSelected`, `showTransferTermsModal`, `transferSelectedTermsToSubfolder`, `startFolderQuiz` |
-| 18801–19071 | Запись статистики, «Сопоставление», правка и удаление материала из списка, ход в «Собери текст» | `recordStudyStats`, `startMatchingGame`, `renderMatchingView`, `editTerm`, `deleteTerm`, `selectWord` |
-| 19072–20264 | Открытие папок, карточки: действия, перенос и движок изучения | `openFolder`, `openFlashcardFolder`, `startFlashcardMode`, `flipFlashcard`, «⏱ Автооткрытие» (`startFlashcardAutoAdvance`, `cancelFlashcardAutoAdvance`, `changeFlashcardAutoRevealSeconds`, `stepFlashcard`), `prepareLearnPrompt`, `advanceLearnPrompt`, `armFlashcardTimer`, `syncFlashcardTimer`, `resolveFlashcardMatchAttempt` |
-| 20265–20468 | Навигация по текстам | `openSubfolder`, `openText`, `openTermInMode`, `switchStudyModeByHotkey`, `goBack`, `goBackToTexts`, `goBackToChooser` |
-| 20469–20529 | Экранирование, переход между материалами | `escapeHtml`, `escapeHtmlAttr`, `navigateToTerm` |
-| 20530–20616 | Поле описания: автонумерация списков | `handleDescriptionFocus`, `insertNextListNumber`, `renumberListBelow`, `handleDescriptionBeforeInput` |
-| 20617–21028 | Форматы переноса, выбор материалов, копирование | `buildProcessedDescriptionExport`, `buildProcessedFolderExport`, `parseProcessedFolderImport`, `parseProcessedDescriptionImport`, `parseCombinedMaterialImport`, `copyPlainTextToClipboard`, `toggleTextSelection`, `copySelectedMaterials` |
-| 21029–21329 | Вставка в поля, открытие окон, картинки | `handleTitleFieldPaste`, `handleDescriptionPaste`, `handleFolderNamePaste`, `showFolderModal`, `showTextModal`, `handleImageUpload` |
-| 21330–21987 | Загрузка списка карточек: текст, .xlsx, .docx, .csv; перенос карточек | `FLASHCARD_IMPORT_TEMPLATE`, `parseFlashcardBulkImport`, `readZipTextEntries`, `inflateZipEntry`, `xlsxToPlainText`, `docxToPlainText`, `csvToPlainText`, `applyFlashcardImport` |
-| 21988–22170 | Закрытие окон, Escape, Cmd+Shift в окне материала | `closeModal`, `handleEscapeAction`, `saveTextAndSelectWords`, `runModalShortcut` |
-| 22171–22453 | Сохранение из окон, загрузка списка материалов, порядок и удаление папок | `saveFolder`, `saveFlashcard`, `saveText`, `processBulkImport`, `moveFolder`, `deleteFolder` |
-| 22454–22714 | Выбор слов: отметка, скрытие, вопросы к словам | `toggleMark`, `applyBatchHide`, `selectAllPendingWords`, `showBatchHintModal`, `saveCurrentWordHint`, `finishBatchHint`, `saveHint` |
-| 22715–22979 | Практика: раскрытие и подсказки | `getActivePracticeTargetIndex`, `revealNextHintLetter`, `revealWord`, `toggleAllWordsReveal`, `resetReveal`, `setPracticeTextScale`, `clearMarks` |
-| 22980–23486 | Запуск: тема и масштаб, **диспетчер клавиатуры**, `loadData()` | безымянный обработчик `keydown` ([docs/input.md](docs/input.md)) |
+| `§js-globals` | Глобальные переменные списка, тема, размер текста | `toggleTheme`, `loadTheme`, настройка «⏱ Автооткрытия» (`normalizeFlashcardAutoRevealSeconds`, `loadFlashcardAutoReveal`, `saveFlashcardAutoReveal`), `loadPracticeTextScale`, `getTermCountText` |
+| `§js-material-shape` | Форма материала, группы скрытых слов | `ensureTextStudyData`, `getHiddenWordGroups`, `computeHiddenWordGroups`, `getHiddenWordGroupByIndex`, `renderGroupsMemo` |
+| `§js-tokens` | Классификация токенов, отделение знаков препинания, ремонт индексов (`// ——— Починка съехавшей разметки`) | `isPunctuationToken`, `isNumericListMarkerToken`, `isSlashSeparatorToken`, `splitEdgePunctuation`, `splitEdgeToken`, `repairWordIndexAlignment`, `applyPunctuationSplitToText`, `normalizeAllMaterialsPunctuation` |
+| `§js-remap` | Перенос разметки при правке текста, объединение слов в вопросах | `buildContentWordIndexMap`, `remapProcessedTextState`, `updateMaterialContentPreservingProcessing`, `getRenderableHiddenIndices`, `buildBatchHintUnits`, `mergeBatchHintWithNext` |
+| `§js-search` | Поиск, сортировка, склонения | `filterTerms`, `clearSearch`, `toggleSort`, `getAllMaterialEntries`, `getCardCountText` |
+| `§js-normalize` | Нормализация карточек и курсов, встроенный набор карточек | `normalizeFlashcardCard/Folder/FoldersTree`, `normalizeCourseTask/Lesson/Folder/FoldersTree`, `getDefaultCourseStudyState`, `getBuiltInFlashcardFolders`, `ensureBuiltInFlashcardFolders` |
+| `§js-defaults` | Значения по умолчанию, иконки, профиль | `getDefaultFlashcardSessionConfig`, `getDefaultFlashcardStudyState`, `getDefaultProfile`, `getLocalProfile`, `saveProfile`, `linkAccountWithSite` |
+| `§js-study-queue` | Очередь изучения: порядок перехода между материалами | `setStudyQueueFromVisibleEntries`, `getStudyNavigationMeta`, `getStudyNavigationTarget`, `applyStudyNavigationTarget` |
+| `§js-state` | **`state`** и переменные отложенной записи | `state`, `lastSavedData`, `renderQueuedWhileHidden`, `lastRenderSignature`, `HAS_TOUCH_INPUT` |
+| `§js-storage` | Хранение и запуск, слушатели жизненного цикла, папка при запуске | `scheduleIdleTask`, `flushSaveData`, `flushLocalStats`, `flushPendingPersistence`, `getLocalData`, `loadData`, `openStartupFolder`, `saveData` |
+| `§js-folder-tree` | Дерево папок, записи списка материалов | `ensureFolderShape`, `normalizeFoldersTree`, `getTopFolder`, `getCurrentFolder`, `getCurrentFolderTitle`, `buildTextsViewEntries`, `getTextLocationFromListIndex`, `shuffleVisibleTexts` |
+| `§js-stats-prep` | Статистика, мелкие помощники, подготовка «Игры» (в том числе `// ——— «Собери текст по строкам»`) и «Теста» | `getLocalStats`, `saveLocalStats`, `buildStatsSummary`, `getFirstLettersOnly`, `getMaxHintLetters`, `shuffleArray`, `initGame`, `initQuiz` |
+| `§js-render` | **Конвейер отрисовки** | `syncElementAttributes`, `patchChildNodes`, `setAppHtml` (с пропуском неизменённых строк текста: `buildKeptLinesHtml`, `restoreKeptLines`), `render`, `renderScreen`, `syncDockSpacing`; строки текста собирает `withTextLines` (`§js-tokens`) |
+| `§js-type` | Режим «Вписать», раскладка клавиатуры, каскад появления карточек | `renderTypeView`, `normalizeTypeWord`, `convertKeyboardLayout`, `typeWordMatches`, `getTypeSequenceTokens`, `evaluateTypedWords`, `checkTypeWord`, `focusTypeField`, `syncTypeTextClamp`, `toggleTypeFocusLine`, `compactMarkup`, `getTermCardEntryDelay` |
+| `§js-set-mode` | Смена режима, свайп и перетаскивание карточек, пометка сложных материалов | `setMode`, `initTermCardSwipe`, `initDragReorder`, `toggleAttention`, `resetAllAttention`, `toggleDifficultFilter` |
+| `§js-nav` | Главная навигация и нижняя панель вкладок | `setPrimaryView`, `handlePrimaryCreateAction`, `openLearningBranch`, `renderBottomNav`, `renderShell` |
+| `§js-home-hub` | Главная, «База знаний», хаб обучения, папки карточек | `renderHomeView`, `renderSharedView`, `renderLearningHubView`, `renderFlashcardFoldersView`, `renderFlashcardFolderView` |
+| `§js-courses` | Курсы: действия, экраны, окна | `openCourseLesson`, `submitCourseQuizChoice`, `selectCourseMatchTerm`, `renderCourseFoldersView`, `renderCourseFolderView`, `renderCourseLessonEditView`, `renderCourseLessonView`, `saveCourseLesson`, `saveCourseTask` |
+| `§js-flashcards-study-view` | Экраны изучения карточек | `renderFlashcardModeToolbar` (шапка, «↺ Начать заново», «⏱ Автооткрытие»), `getFlashcardTextLengthClass` (мельче длинный текст в альбомной), `renderFlashcardModeComplete`, `renderFlashcard{Learn,Write,Test,Match,Browse}Body`, `renderFlashcardStudyView` |
+| `§js-stats-profile` | Статистика, экспорт папки в JSON, список папок, профиль | `renderStatsView`, `shareFolder`, `renderFoldersView`, `renderProfileView` |
+| `§js-texts-view` | **Экран «Материалы»** (список материалов папки) | `renderTextsView` |
+| `§js-chooser` | Экран материала (выбор режима), шапка термина | `renderChooserView`, `navigateChooser`, `getTermNavHeader` |
+| `§js-practice-focus` | Фокус в практике | `getPracticeFocusTargets`, `getPracticeFocusSpan`, `advancePracticeFocus`, `focusNextPracticeWord` |
+| `§js-practice-lines` | Строка на экране, «Строка по кругу», выделение слов в круге | `getPracticeLines`, `getPracticeLineRange`, `stepPracticeLine`, `practiceCircleStep`, `togglePracticeCircleLine`, `toggleCirclePicking`, `clearCirclePicks` |
+| `§js-practice-anchor` | Чтобы текст в практике не скакал | `syncPracticeTextAnchor`, `capturePracticeScrollAnchor`, `restorePracticeScrollAnchor`, `keepFocusedSpanInView` (v174) |
+| `§js-hard-words` | Отметка «сложное слово», чип скрытого слова | `toggleHardWord`, `startHardPress`, `renderPracticeHiddenWord` |
+| `§js-practice-view` | **Практика и выбор слов** | `renderPracticeView`: режимы `edit` и `practice`, а для остальных — диспетчер |
+| `§js-example-linecards` | Пример, карточки по строкам | `renderExampleView`, `buildLineCards`, `renderLineCardsView` |
+| `§js-numbers` | Режим «Номера» | `buildNumbersLines`, `renderNumbersView` |
+| `§js-audio` | **Озвучка**: хранение, запись, загрузка файла, воспроизведение, плеер (окно, управление, скорость, обновление во время игры, границы блоков, поиск пауз, дорожка под пальцем) | `openAudioDb`, `saveAudioClip`, `startAudioRecording`, `chooseAudioFile`, `getAudioPlayer`, `openAudioPlayer`, `renderAudioPlayer`, `setAudioRateMenu`, `findAudioPauses`, `onAudioTrackPointerDown` |
+| `§js-termcard` | Карточка «термин ↔ текст» (размер текста, полноэкранный режим), вопросы к термину | `formatContentForReading`, `setTermCardTextScale`, `enterTermCardFullscreen`, `renderTermCardView`, `saveQuestionEntry`, `renderQuestionsView` |
+| `§js-game-quiz` | «Собери текст», тест по материалу, тест по папке | `renderGameView`, `renderQuizView`, `selectQuizOption`, `renderFolderQuizView` |
+| `§js-game-setup` | Окно запуска игр, перенос материалов в модуль, логика теста по папке | `openGameSetup`, `startGameWithSelected`, `showTransferTermsModal`, `transferSelectedTermsToSubfolder`, `startFolderQuiz` |
+| `§js-matching` | Запись статистики, «Сопоставление», правка и удаление материала из списка, ход в «Собери текст» | `recordStudyStats`, `startMatchingGame`, `renderMatchingView`, `editTerm`, `deleteTerm`, `selectWord` |
+| `§js-flashcards` | Открытие папок, карточки: действия, перенос и движок изучения | `openFolder`, `openFlashcardFolder`, `startFlashcardMode`, `flipFlashcard`, «⏱ Автооткрытие» (`startFlashcardAutoAdvance`, `cancelFlashcardAutoAdvance`, `changeFlashcardAutoRevealSeconds`, `stepFlashcard`), `prepareLearnPrompt`, `advanceLearnPrompt`, `armFlashcardTimer`, `syncFlashcardTimer`, `resolveFlashcardMatchAttempt` |
+| `§js-text-nav` | Навигация по текстам | `openSubfolder`, `openText`, `openTermInMode`, `switchStudyModeByHotkey`, `goBack`, `goBackToTexts`, `goBackToChooser` |
+| `§js-escape` | Экранирование, переход между материалами | `escapeHtml`, `escapeHtmlAttr`, `navigateToTerm` |
+| `§js-description` | Поле описания: автонумерация списков | `handleDescriptionFocus`, `insertNextListNumber`, `renumberListBelow`, `handleDescriptionBeforeInput` |
+| `§js-transfer` | Форматы переноса, выбор материалов, копирование | `buildProcessedDescriptionExport`, `buildProcessedFolderExport`, `parseProcessedFolderImport`, `parseProcessedDescriptionImport`, `parseCombinedMaterialImport`, `copyPlainTextToClipboard`, `toggleTextSelection`, `copySelectedMaterials` |
+| `§js-modals-open` | Вставка в поля, открытие окон, картинки | `handleTitleFieldPaste`, `handleDescriptionPaste`, `handleFolderNamePaste`, `showFolderModal`, `showTextModal`, `handleImageUpload` |
+| `§js-flashcard-import` | Загрузка списка карточек: текст, .xlsx, .docx, .csv; перенос карточек | `FLASHCARD_IMPORT_TEMPLATE`, `parseFlashcardBulkImport`, `readZipTextEntries`, `inflateZipEntry`, `xlsxToPlainText`, `docxToPlainText`, `csvToPlainText`, `applyFlashcardImport` |
+| `§js-modals-close` | Закрытие окон, Escape, Cmd+Shift в окне материала | `closeModal`, `handleEscapeAction`, `saveTextAndSelectWords`, `runModalShortcut` |
+| `§js-save` | Сохранение из окон, загрузка списка материалов, порядок и удаление папок | `saveFolder`, `saveFlashcard`, `saveText`, `processBulkImport`, `moveFolder`, `deleteFolder` |
+| `§js-edit-words` | Выбор слов: отметка, скрытие, вопросы к словам | `toggleMark`, `applyBatchHide`, `selectAllPendingWords`, `showBatchHintModal`, `saveCurrentWordHint`, `finishBatchHint`, `saveHint` |
+| `§js-reveal` | Практика: раскрытие и подсказки | `getActivePracticeTargetIndex`, `revealNextHintLetter`, `revealWord`, `toggleAllWordsReveal`, `resetReveal`, `setPracticeTextScale`, `clearMarks` |
+| `§js-startup` | Запуск: тема и масштаб, **диспетчер клавиатуры**, `loadData()` | безымянный обработчик `keydown` ([docs/input.md](docs/input.md)) |
 
 ---
 
 ## 4. Экраны и режимы
 
-`state.view` выбирает функцию отрисовки в `renderScreen()` (≈11093):
+`state.view` выбирает функцию отрисовки в `renderScreen()` (`§js-render`). Полная карта — экран, слова пользователя, функция, стили, `dev.open` — [docs/screens.md](docs/screens.md):
 
 | `view` | Функция | Что это |
 |---|---|---|
@@ -308,7 +315,10 @@ getStudyNavigationMeta / navigateToTerm ◄── studyQueue ◄── openText 
 - **Дублирование стилей** — 19 селекторов объявлены дважды (§3).
 - **Панель режимов в девяти копиях**, и они уже разошлись (§4).
 - **Устаревшие комментарии.** Например, у `getTokenLineNumbers` написано «те же номера», хотя номеров на чипах больше нет. Комментарий — подсказка, а не истина; сверяйтесь с кодом.
-- **Плеер озвучки на настоящем iPhone не проверялся.** В браузере Claude (ширина 390 и 375) проверены: игра, пауза, ±5 с, блоки вперёд-назад, перемотка нажатием и ведением по дорожке, переход по блоку из списка, продолжение с запомненного места, конец звука, закрытие при игре и на паузе, v141: окна «Озвучка» и кнопок «🔊 N» нет, карточка «Озвучка» и кнопка в шапке открывают плеер; без звука — загрузка файла (и «не звук» — сообщение, звук не тронут), запись с подменённым микрофоном (панель записи, «Стоп» сохраняет, закрытие плеера посреди записи сохраняет и выключает микрофон, отказ в микрофоне — сообщение), замена и удаление звука, звук к пунктам — «Пункты по порядку» и удаление; скорость (v140: список открывается, выбор меняет скорость и посреди игры — на 0,75× за 2 с проходит 1,5 с записи, нажатие мимо закрывает список и срабатывает само, `Escape` сперва закрывает список, слушатель на документе снимается при любом закрытии, список целиком виден в окне), перетаскивание границ и отмена жеста, ±0,5 с, «Сюда», разметка на слух и её отмена, поиск пауз (на озвучке «Милены» с паузами 0,9 с — границы за 0,15–0,2 с до первого слова), сохранение после перезагрузки, клавиши, материал из одной строки, звук только к пунктам. Не проверены: перетаскивание пальцем на iOS (`touch-action: pan-y`, `pointercancel`), перемотка до первого `play()` в Safari, `decodeAudioData` и память на длинном MP3 на iPhone, звук после закрытия плеера при выключенном экране.
+- **Плеер озвучки на настоящем iPhone не проверялся.** В браузере Claude (ширина 390 и 375) проверены: игра, пауза, ±5 с, блоки вперёд-назад, перемотка нажатием и ведением по дорожке, переход по блоку из списка, продолжение с запомненного места, конец звука, закрытие при игре и на паузе, v141: окна «Озвучка» и кнопок «🔊 N» нет, карточка «Озвучка» и кнопка в шапке открывают плеер;
+  - без звука — загрузка файла (и «не звук» — сообщение, звук не тронут), запись с подменённым микрофоном (панель записи, «Стоп» сохраняет, закрытие плеера посреди записи сохраняет и выключает микрофон, отказ в микрофоне — сообщение), замена и удаление звука, звук к пунктам — «Пункты по порядку» и удаление;
+  - скорость (v140: список открывается, выбор меняет скорость и посреди игры — на 0,75× за 2 с проходит 1,5 с записи, нажатие мимо закрывает список и срабатывает само, `Escape` сперва закрывает список, слушатель на документе снимается при любом закрытии, список целиком виден в окне), перетаскивание границ и отмена жеста, ±0,5 с, «Сюда», разметка на слух и её отмена, поиск пауз (на озвучке «Милены» с паузами 0,9 с — границы за 0,15–0,2 с до первого слова), сохранение после перезагрузки, клавиши, материал из одной строки, звук только к пунктам.
+  - Не проверены: перетаскивание пальцем на iOS (`touch-action: pan-y`, `pointercancel`), перемотка до первого `play()` в Safari, `decodeAudioData` и память на длинном MP3 на iPhone, звук после закрытия плеера при выключенном экране.
 - **Загрузка аудиофайла на настоящем iPhone не проверялась.** В браузере Claude проверены выбор файла (подменой `input.files`), отказ на «не звук», звук ко всему тексту и к пунктам, «Слушать весь текст», «Номера», удаление вместе с материалом. Не проверены: какой выбор показывает iPhone на `accept="audio/*,…"` (ожидаются «Файлы»), читает ли Safari длительность до нажатия «Слушать» (если нет — файл примется без длительности) и как ведут себя большие файлы.
 - **Тестов нет.** Проверка — в браузере ([docs/workflow.md](docs/workflow.md), [docs/performance.md](docs/performance.md)).
 - **Ничего не проверено на настоящем iPhone**, кроме того, что пользователь видел сам: все проверки — во встроенном браузере Claude на ширине 320–1280 px, включая альбомную.
@@ -322,6 +332,7 @@ getStudyNavigationMeta / navigateToTerm ◄── studyQueue ◄── openText 
 
 | Версия | Дата | Что изменилось | Где описано |
 |---|---|---|---|
+| v185 | 2026-11-29 | Документация для быстрой ориентации: метки `§css-…` / `§js-…` в `index.html` вместо номеров строк, карта экранов, общий облик, типичные просьбы; папка `dev/` (сервер, тестовые данные, проверки, версия, выкладка) | [docs/screens.md](docs/screens.md), [docs/design.md](docs/design.md), [docs/requests.md](docs/requests.md), [docs/workflow.md](docs/workflow.md) |
 | v184 | 2026-11-29 | «Карточки» в книжной: карточка сплошная на весь экран, без панели вкладок; сверху значки ← ↺ ⏱ ☆ ✎ без подписей, под ними название и номер, внизу «Открыть · Назад · Дальше» | [flashcards.md](docs/flashcards.md) |
 | v183 | 2026-11-29 | «⏱ Автооткрытие»: значение 0,7 с (0,5 → 0,7 → 1 …) | [flashcards.md](docs/flashcards.md) |
 | v182 | 2026-11-29 | «⏱ Автооткрытие» в режиме «Карточки»: «Дальше» открывает оборот и через N секунд листает; ключ `flashcardAutoReveal` | [flashcards.md](docs/flashcards.md), [data.md](docs/data.md) |
