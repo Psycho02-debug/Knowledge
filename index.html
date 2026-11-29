@@ -8513,9 +8513,12 @@
             document.body.classList.toggle('dark-theme', prefersDark);
         }
 
+        // Время «⏱ Автооткрытия»: 0,5 и 0,7 с (0,7 — по просьбе пользователя, v183),
+        // дальше полсекунды до 5 с, потом по секунде до 60 с.
         function normalizeFlashcardAutoRevealSeconds(value) {
             const number = Number(value);
             if (!Number.isFinite(number)) return 2;
+            if (Math.abs(number - 0.7) < 0.05) return 0.7;
             return Math.max(0.5, Math.min(60, Math.round(number * 2) / 2));
         }
 
@@ -20039,12 +20042,15 @@
             render();
         }
 
-        // Шаг — полсекунды до 5 с, дальше — секунда; от 0,5 до 60 с.
+        // Шаг: 0,5 → 0,7 → 1 с, дальше полсекунды до 5 с, потом секунда; до 60 с.
         function changeFlashcardAutoRevealSeconds(direction) {
             const current = normalizeFlashcardAutoRevealSeconds(state.flashcardAutoReveal.seconds);
-            const next = direction > 0
-                ? current + (current < 5 ? 0.5 : 1)
-                : current - (current <= 5 ? 0.5 : 1);
+            let next;
+            if (direction > 0) {
+                next = current < 0.7 ? 0.7 : current < 1 ? 1 : current + (current < 5 ? 0.5 : 1);
+            } else {
+                next = current <= 0.7 ? 0.5 : current <= 1 ? 0.7 : current - (current <= 5 ? 0.5 : 1);
+            }
             state.flashcardAutoReveal.seconds = normalizeFlashcardAutoRevealSeconds(next);
             saveFlashcardAutoReveal();
             render();
