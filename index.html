@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ru"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
     
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover">
     <title>Запоминалка слов</title>
     <link rel="manifest" href="manifest.json">
     <meta name="theme-color" content="#1f1f1f">
@@ -12,6 +12,13 @@
     <link rel="stylesheet" href="fonts.css">
     <style>
         :root {
+            /* Безопасные зоны iPhone (вырез, скругления, полоска «домой»).
+               Везде пишем var(--safe-*), а не env(): так значения можно подменить
+               при проверке в браузере, где env() всегда 0. */
+            --safe-top: env(safe-area-inset-top, 0px);
+            --safe-right: env(safe-area-inset-right, 0px);
+            --safe-bottom: env(safe-area-inset-bottom, 0px);
+            --safe-left: env(safe-area-inset-left, 0px);
             --bg-primary:
                 radial-gradient(circle at 16% 10%, rgba(154, 184, 83, 0.10) 0%, rgba(154, 184, 83, 0.025) 18%, transparent 40%),
                 radial-gradient(circle at 82% 14%, rgba(109, 138, 55, 0.08) 0%, transparent 20%),
@@ -903,7 +910,7 @@
             display: flex;
             flex-direction: column;
             min-height: calc(100dvh - 68px);
-            padding-bottom: calc(150px + env(safe-area-inset-bottom));
+            padding-bottom: calc(150px + var(--safe-bottom));
         }
 
         /* Отступ под нижней панелью по её настоящей высоте (syncDockSpacing).
@@ -1083,7 +1090,7 @@
             right: 0;
             bottom: 0;
             z-index: 90;
-            padding: 12px 16px calc(12px + env(safe-area-inset-bottom));
+            padding: 12px 16px calc(12px + var(--safe-bottom));
             /* Фон непрозрачный: backdrop-filter здесь давал незаметную разницу
                (подложка и так на 96–98%), но заставлял GPU пересчитывать размытие
                на каждом кадре прокрутки — заметная трата батареи на телефоне. */
@@ -1388,9 +1395,9 @@
             .container.practice-shell {
                 min-height: calc(100dvh - 52px);
                 padding-top: 10px;
-                padding-left: max(16px, env(safe-area-inset-left));
-                padding-right: max(16px, env(safe-area-inset-right));
-                padding-bottom: calc(88px + env(safe-area-inset-bottom));
+                padding-left: max(16px, var(--safe-left));
+                padding-right: max(16px, var(--safe-right));
+                padding-bottom: calc(88px + var(--safe-bottom));
                 max-width: 900px;
             }
 
@@ -1407,7 +1414,7 @@
             }
 
             .practice-dock {
-                padding: 8px max(16px, env(safe-area-inset-left)) calc(8px + env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-right));
+                padding: 8px max(16px, var(--safe-left)) calc(8px + var(--safe-bottom)) max(16px, var(--safe-right));
             }
 
             .practice-dock-inner {
@@ -1472,7 +1479,7 @@
             align-items: stretch;
             justify-content: flex-start;
             gap: 0;
-            padding: calc(4px + env(safe-area-inset-top, 0px)) 10px 4px;
+            padding: calc(4px + var(--safe-top)) 10px 4px;
             top: 0;
         }
 
@@ -1538,7 +1545,7 @@
             display: flex;
             flex-direction: column;
             min-height: calc(100dvh - 72px);
-            padding: 4px 20px calc(210px + env(safe-area-inset-bottom));
+            padding: 4px 20px calc(210px + var(--safe-bottom));
         }
 
         .study-canvas .text-display-row {
@@ -1641,7 +1648,7 @@
         .practice-dock.study-dock {
             background: var(--bg-secondary);
             border-top: none;
-            padding: 6px 16px calc(10px + env(safe-area-inset-bottom));
+            padding: 6px 16px calc(10px + var(--safe-bottom));
         }
 
         /* Ряды кнопок дока разведены на 14px, кнопки в ряду — на 12px:
@@ -1772,7 +1779,7 @@
            зазора над стрелками: всего ~90px, около 1,5 см на iPhone. Высоту
            дока под текстом учитывает syncDockSpacing. */
         .practice-dock.study-dock.study-dock-circle {
-            padding-bottom: calc(34px + env(safe-area-inset-bottom));
+            padding-bottom: calc(34px + var(--safe-bottom));
         }
 
         .study-dock.study-dock-circle .practice-primary-btn {
@@ -1802,7 +1809,7 @@
             .header.study-canvas-header {
                 flex-direction: row;
                 align-items: center;
-                padding: 4px max(14px, env(safe-area-inset-right)) 2px max(14px, env(safe-area-inset-left));
+                padding: 4px max(14px, var(--safe-right)) 2px max(14px, var(--safe-left));
             }
 
             .study-canvas-header .study-topbar {
@@ -1826,8 +1833,8 @@
 
             .container.study-canvas {
                 max-width: 900px;
-                padding-left: max(20px, env(safe-area-inset-left));
-                padding-right: max(20px, env(safe-area-inset-right));
+                padding-left: max(20px, var(--safe-left));
+                padding-right: max(20px, var(--safe-right));
             }
 
             .study-canvas .text-display {
@@ -1868,7 +1875,7 @@
             /* В альбомной высоты мало, а кнопки стоят в ряд — подъём из
                книжной ориентации (v173) не нужен. */
             .practice-dock.study-dock.study-dock-circle {
-                padding-bottom: calc(10px + env(safe-area-inset-bottom));
+                padding-bottom: calc(10px + var(--safe-bottom));
             }
 
             .study-dock.study-dock-circle .practice-primary-btn {
@@ -2143,13 +2150,13 @@
             z-index: 95;
             display: flex;
             justify-content: center;
-            padding: 12px 16px calc(12px + env(safe-area-inset-bottom));
+            padding: 12px 16px calc(12px + var(--safe-bottom));
             background: var(--bg-app-solid);
             border-top: 1px solid var(--border-color);
         }
 
         .container.edit-shell {
-            padding-bottom: calc(190px + env(safe-area-inset-bottom));
+            padding-bottom: calc(190px + var(--safe-bottom));
         }
 
         .edit-dock-inner {
@@ -2201,11 +2208,11 @@
 
         @media (orientation: landscape) and (max-height: 560px) {
             .container.edit-shell {
-                padding-bottom: calc(110px + env(safe-area-inset-bottom));
+                padding-bottom: calc(110px + var(--safe-bottom));
             }
 
             .edit-dock {
-                padding: 8px max(16px, env(safe-area-inset-left)) calc(8px + env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-right));
+                padding: 8px max(16px, var(--safe-left)) calc(8px + var(--safe-bottom)) max(16px, var(--safe-right));
             }
 
             .edit-dock-inner {
@@ -3209,7 +3216,7 @@
             /* Пейджер закреплён поверх контента; без фона текст просвечивал
                сквозь него и читался как каша. Фон непрозрачный — размытие
                подложки стоило бы постоянной работы GPU при прокрутке. */
-            padding: 14px 16px calc(14px + env(safe-area-inset-bottom));
+            padding: 14px 16px calc(14px + var(--safe-bottom));
             background: var(--bg-app-solid);
             border-top: 1px solid var(--border-color);
         }
@@ -3575,7 +3582,7 @@
         /* Пейджер закреплён внизу поверх контента и перекрывал поле ввода —
            оставляем под него место. */
         .container.type-shell {
-            padding-bottom: calc(150px + env(safe-area-inset-bottom));
+            padding-bottom: calc(150px + var(--safe-bottom));
         }
 
         /* Экранная клавиатура съедает больше половины экрана, а браузер
@@ -3587,7 +3594,7 @@
            поле ввода упирается в нижний край документа и не доезжает до видимой
            полосы над клавиатурой. */
         .container.type-shell.type-keyboard-open {
-            padding-bottom: calc(150px + var(--type-keyboard-inset, 0px) + env(safe-area-inset-bottom));
+            padding-bottom: calc(150px + var(--type-keyboard-inset, 0px) + var(--safe-bottom));
         }
 
         .type-shell .text-display.type-text-clamped {
@@ -5667,7 +5674,7 @@
             display: flex;
             flex-direction: column;
             gap: 12px;
-            padding: 0 max(16px, env(safe-area-inset-right)) 0 max(16px, env(safe-area-inset-left));
+            padding: 0 max(16px, var(--safe-right)) 0 max(16px, var(--safe-left));
             background: var(--bg-app-solid);
             overflow-y: auto;
             -webkit-overflow-scrolling: touch;
@@ -5687,14 +5694,14 @@
 
         .termcard-fs-top {
             top: 0;
-            padding: calc(12px + env(safe-area-inset-top)) 0 4px;
+            padding: calc(12px + var(--safe-top)) 0 4px;
         }
 
         .termcard-fs-bottom {
             bottom: 0;
             justify-content: center;
             gap: 18px;
-            padding: 8px 0 calc(12px + env(safe-area-inset-bottom));
+            padding: 8px 0 calc(12px + var(--safe-bottom));
         }
 
         .termcard-fs-counter {
@@ -7531,6 +7538,460 @@
         .course-task-option-row input[type="text"], .course-task-pair-row input[type="text"] { flex: 1; margin: 0; }
         .course-task-correct-check { display: flex; align-items: center; justify-content: center; flex: 0 0 auto; }
         .course-task-correct-check input[type="checkbox"] { width: 20px; height: 20px; accent-color: var(--accent-primary); margin: 0; }
+
+        /* ===== Альбомная ориентация телефона (v179) =====
+           Условие то же, что у остальных альбомных правил: высота экрана
+           до 560px — это телефон на боку, а не планшет и не компьютер.
+           Страница идёт на весь экран (viewport-fit=cover), поэтому всё
+           содержимое держим внутри безопасных зон: слева и справа на iPhone
+           по 59px (вырез и скругления), снизу 21px (полоска «домой»).
+           Блок стоит в конце стилей намеренно — он перекрывает правила выше. */
+        @media (orientation: landscape) and (max-height: 560px) {
+            :root {
+                --rail-w: 66px;
+                --rail-x: max(10px, var(--safe-left));
+                --rail-space: calc(var(--rail-x) + var(--rail-w) + 16px);
+            }
+
+            body {
+                padding-bottom: 0;
+            }
+
+            /* Шапки обычных экранов: фон до краёв, кнопки — внутри зоны. */
+            .header {
+                padding-top: 10px;
+                padding-bottom: 10px;
+                padding-left: max(14px, var(--safe-left));
+                padding-right: max(14px, var(--safe-right));
+            }
+
+            /* У шапки практики и полотна изучения свои правила сильнее (в том
+               числе body.practice-layout .header с 14px) — перекрываем их. */
+            body .header.study-canvas-header,
+            body.practice-layout .header {
+                padding-left: max(14px, var(--safe-left));
+                padding-right: max(14px, var(--safe-right));
+            }
+
+            /* Обычные экраны шире: в книжной колонка 600px, а в альбомной
+               ширины 734px и больше — меньше прокрутки по высоте. */
+            .container {
+                max-width: 880px;
+                padding-left: max(16px, var(--safe-left));
+                padding-right: max(16px, var(--safe-right));
+            }
+
+            /* Старые экраны режимов («Карточка», «Номера», «Тест», «Вопросы»…):
+               панель режимов и нижний переключатель «‹ 1/2 ›» тоньше. */
+            .mode-toggle {
+                margin-bottom: 12px;
+            }
+
+            .mode-btn {
+                padding: 5px 2px;
+                gap: 2px;
+            }
+
+            .term-nav-inline {
+                padding-top: 7px;
+                padding-bottom: calc(7px + var(--safe-bottom));
+            }
+
+            /* Экран выбора режима: карточки в три колонки, проверка — в две. */
+            .chooser-grid {
+                grid-template-columns: repeat(3, minmax(0, 1fr));
+                margin-bottom: 18px;
+            }
+
+            .chooser-grid.chooser-grid-1 {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+
+            .chooser-grid.chooser-grid-1.chooser-grid-tight {
+                grid-template-columns: 1fr;
+                margin-bottom: 14px;
+            }
+
+            .chooser-card {
+                padding: 14px 12px;
+            }
+
+            /* Закреплённые снизу панели: фон до краёв, кнопки — внутри зоны. */
+            .practice-dock,
+            .practice-dock.study-dock,
+            .edit-dock,
+            .term-nav-inline {
+                padding-left: max(16px, var(--safe-left));
+                padding-right: max(16px, var(--safe-right));
+            }
+
+            .add-btn {
+                right: max(20px, calc(var(--safe-right) + 6px));
+                bottom: calc(14px + var(--safe-bottom));
+            }
+
+            /* Нижняя панель вкладок становится вертикальной слева: высоты
+               в альбомной мало (393px на iPhone 15), а ширины много. */
+            .tabbar {
+                left: var(--rail-x);
+                right: auto;
+                top: 50%;
+                bottom: auto;
+                transform: translateY(-50%);
+                width: var(--rail-w);
+                max-height: calc(100dvh - 16px - var(--safe-bottom));
+                grid-template-columns: 1fr;
+                align-items: center;
+                gap: 2px;
+                padding: 10px 4px;
+                border-radius: 26px;
+            }
+
+            .tab-item {
+                justify-content: center;
+                gap: 3px;
+                padding: 7px 2px;
+                font-size: 0.6rem;
+                min-height: 46px;
+            }
+
+            .tab-item svg {
+                width: 21px;
+                height: 21px;
+            }
+
+            .tab-fab {
+                width: 50px;
+                height: 50px;
+                margin: 4px auto;
+                font-size: 1.8rem;
+            }
+
+            /* Экраны с панелью вкладок — справа от неё, на всю ширину. */
+            .app-shell,
+            .app-shell.learning-shell {
+                max-width: none;
+                padding: 16px max(18px, var(--safe-right)) calc(24px + var(--safe-bottom)) var(--rail-space);
+            }
+
+            .app-shell.compact-shell {
+                padding-top: 12px;
+            }
+
+            .app-toolbar {
+                margin-bottom: 14px;
+            }
+
+            .app-page-title {
+                font-size: 1.75rem;
+                margin-bottom: 4px;
+            }
+
+            .app-title {
+                font-size: 2.1rem;
+            }
+
+            /* Окна: высоты мало — окно прокручивается, а не уходит за край. */
+            .modal {
+                padding: 10px max(16px, var(--safe-right)) calc(10px + var(--safe-bottom)) max(16px, var(--safe-left));
+            }
+
+            .modal.show .modal-content {
+                max-height: calc(100dvh - 20px - var(--safe-bottom));
+                overflow-y: auto;
+                -webkit-overflow-scrolling: touch;
+                overscroll-behavior: contain;
+            }
+
+            .modal-content {
+                padding: 20px 22px;
+                max-width: 600px;
+            }
+
+            /* Док практики — один ряд: «‹» у левого края, «›» у правого (под
+               большие пальцы, когда телефон держат двумя руками), между ними —
+               кнопки действий. Раньше стрелки уходили вторым рядом и отнимали
+               у текста ~55px высоты. «Выбор» (без стрелок по краям) не трогаем. */
+            .study-dock .practice-dock-inner:has(> .practice-nav-arrows) {
+                flex-wrap: nowrap;
+                gap: 10px;
+                max-width: none;
+            }
+
+            .study-dock .practice-nav-row.practice-nav-arrows {
+                display: contents;
+            }
+
+            .study-dock .practice-nav-arrows > .practice-nav-btn {
+                flex: 0 0 auto;
+                width: 46px;
+                height: 46px;
+            }
+
+            .study-dock .practice-nav-arrows > .practice-nav-btn:first-child {
+                order: 0;
+            }
+
+            .study-dock .practice-nav-arrows > .practice-nav-btn:last-child {
+                order: 5;
+            }
+
+            .study-dock .practice-dock-inner:has(> .practice-nav-arrows) > .practice-assist-row {
+                order: 1;
+                flex: 0 1 auto;
+                min-width: 0;
+                gap: 10px;
+            }
+
+            .study-dock .practice-dock-inner:has(> .practice-nav-arrows) > .practice-assist-row > .practice-skip-btn {
+                flex: 0 1 auto;
+                min-width: 0;
+                padding: 12px 10px;
+                font-size: 13px;
+            }
+
+            .study-dock .practice-dock-inner:has(> .practice-nav-arrows) > .practice-primary-btn {
+                order: 2;
+                flex: 1 1 auto;
+                width: auto;
+                min-width: 0;
+                margin-bottom: 0;
+                padding: 12px 14px;
+                font-size: 14.5px;
+                overflow: hidden;
+                text-overflow: ellipsis;
+            }
+
+            /* Остальные режимы карточек (просмотр, заучивание, письмо, тест,
+               пары): шапка экрана и шапка занятия ужимаются, подзаголовки —
+               прочь: они повторяют название режима и отнимали полэкрана. */
+            .app-shell:has(.flashcard-study-layout) .app-toolbar {
+                align-items: center;
+                margin-bottom: 10px;
+            }
+
+            .app-shell:has(.flashcard-study-layout) .app-page-title {
+                font-size: 1.35rem;
+                margin: 0;
+            }
+
+            .app-shell:has(.flashcard-study-layout) .app-page-subtitle,
+            .flashcard-session-subtitle {
+                display: none;
+            }
+
+            .app-shell:has(.flashcard-study-layout) .icon-ghost-btn {
+                width: 40px;
+                height: 40px;
+            }
+
+            .flashcard-session-card {
+                padding: 14px 16px;
+                gap: 12px;
+                border-radius: 24px;
+            }
+
+            .flashcard-session-head {
+                align-items: center;
+                gap: 10px;
+            }
+
+            .flashcard-session-head > div:first-child {
+                display: flex;
+                align-items: baseline;
+                gap: 10px;
+            }
+
+            .flashcard-session-title {
+                font-size: 1.3rem;
+            }
+
+            .flashcard-session-chip {
+                padding: 6px 10px;
+                font-size: 0.82rem;
+            }
+
+            .flashcard-session-body {
+                padding: 14px 16px;
+                gap: 12px;
+            }
+
+            /* Варианты ответа (тест по материалу, заучивание и тест карточек) —
+               в две колонки: все видны сразу, без прокрутки. */
+            .quiz-options {
+                display: grid;
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+                gap: 10px;
+            }
+
+            .quiz-option {
+                padding-top: 13px;
+                padding-bottom: 13px;
+            }
+
+            /* Режим «Карточки»: карточка слева на всю высоту, кнопки — столбиком
+               справа, под большой палец. Шапка — одной строкой. */
+            .app-shell.flashcard-flip-shell {
+                padding-top: 10px;
+                padding-bottom: calc(10px + var(--safe-bottom));
+            }
+
+            .flashcard-flip-shell .app-toolbar {
+                align-items: center;
+                margin-bottom: 10px;
+            }
+
+            .flashcard-flip-shell .app-toolbar > div {
+                display: flex;
+                align-items: center;
+                gap: 12px;
+                min-width: 0;
+            }
+
+            .flashcard-flip-shell .app-page-title {
+                font-size: 1.35rem;
+                margin: 0;
+                white-space: nowrap;
+                overflow: hidden;
+                text-overflow: ellipsis;
+            }
+
+            .flashcard-flip-shell .app-page-subtitle {
+                display: none;
+            }
+
+            .flashcard-flip-shell .flashcard-restart-btn {
+                margin-top: 0;
+                padding: 6px 12px;
+            }
+
+            .flashcard-flip-shell .icon-ghost-btn {
+                width: 40px;
+                height: 40px;
+            }
+
+            .flashcard-flip-shell .flashcard-study-layout {
+                display: grid;
+                grid-template-columns: minmax(0, 1fr) 200px;
+                grid-template-rows: auto minmax(0, 1fr);
+                grid-template-areas:
+                    "card meta"
+                    "card buttons";
+                align-items: stretch;
+                gap: 12px 16px;
+                height: calc(100dvh - 72px - var(--safe-bottom));
+            }
+
+            .flashcard-flip-shell .flashcard-study-card {
+                grid-area: card;
+                min-height: 0;
+                height: 100%;
+                overflow: hidden;
+                padding: 16px 20px;
+                border-radius: 26px;
+                gap: 12px;
+            }
+
+            .flashcard-flip-shell .flashcard-study-text {
+                font-size: clamp(1.5rem, 4.2vw, 2.6rem);
+                max-width: 100%;
+                overflow-wrap: anywhere;
+            }
+
+            .flashcard-flip-shell .flashcard-study-text.is-long {
+                font-size: clamp(1.25rem, 3vw, 1.7rem);
+                line-height: 1.15;
+            }
+
+            .flashcard-flip-shell .flashcard-study-text.is-very-long {
+                font-size: clamp(1.05rem, 2.6vw, 1.4rem);
+                line-height: 1.3;
+                font-weight: 600;
+            }
+
+            /* Не влез даже мелкий текст — карточка прокручивается. Отступы auto
+               центрируют короткий текст и не обрезают верх длинного. */
+            .flashcard-flip-shell .flashcard-study-card {
+                justify-content: flex-start;
+                overflow-y: auto;
+                overscroll-behavior: contain;
+            }
+
+            .flashcard-flip-shell .flashcard-study-card > :first-child {
+                margin-top: auto;
+            }
+
+            .flashcard-flip-shell .flashcard-study-card > :last-child {
+                margin-bottom: auto;
+            }
+
+            .flashcard-flip-shell .flashcard-study-image {
+                max-height: 46%;
+            }
+
+            .flashcard-flip-shell .flashcard-study-meta {
+                grid-area: meta;
+                justify-content: flex-start;
+                gap: 8px;
+            }
+
+            .flashcard-flip-shell .flashcard-study-meta .flashcard-study-progress {
+                flex: 1 0 100%;
+            }
+
+            .flashcard-flip-shell .flashcard-study-meta .practice-attention-btn {
+                flex: 1 1 0;
+                padding: 8px 6px;
+            }
+
+            /* Кнопки столбиком, «Дальше» — внизу и крупнее: ближе к пальцу. */
+            .flashcard-flip-shell .flashcard-nav-buttons,
+            .flashcard-flip-shell .flashcard-nav-buttons:has(.flashcard-superhard-btn) {
+                grid-area: buttons;
+                display: flex;
+                flex-direction: column;
+                justify-content: flex-end;
+                gap: 8px;
+                margin: 0;
+                max-width: none;
+            }
+
+            .flashcard-flip-shell .flashcard-nav-buttons > button {
+                flex: 0 0 auto;
+                min-height: 46px;
+                font-size: 0.95rem;
+            }
+
+            .flashcard-flip-shell .flashcard-nav-buttons > .flashcard-flip-btn { order: 1; }
+            .flashcard-flip-shell .flashcard-nav-buttons > .flashcard-back-btn { order: 2; }
+            .flashcard-flip-shell .flashcard-nav-buttons > .flashcard-superhard-btn { order: 3; min-height: 40px; }
+            .flashcard-flip-shell .flashcard-nav-buttons > .flashcard-next-btn {
+                order: 4;
+                min-height: 64px;
+                font-size: 1.05rem;
+            }
+        }
+
+        /* Узкий телефон на боку (iPhone SE, mini — уже 840px): в один ряд
+           надписи дока практики обрезались бы многоточием. Два ряда: сверху
+           вспомогательные кнопки, снизу «‹ главная кнопка ›». */
+        @media (orientation: landscape) and (max-height: 560px) and (max-width: 840px) {
+            .study-dock .practice-dock-inner:has(> .practice-nav-arrows) {
+                flex-wrap: wrap;
+                row-gap: 8px;
+            }
+
+            .study-dock .practice-dock-inner:has(> .practice-nav-arrows) > .practice-assist-row {
+                order: -1;
+                flex: 1 0 100%;
+            }
+
+            .study-dock .practice-dock-inner:has(> .practice-nav-arrows) > .practice-assist-row > .practice-skip-btn {
+                flex: 1 1 0;
+                padding-top: 10px;
+                padding-bottom: 10px;
+            }
+        }
     </style>
 </head>
 <body>
@@ -12996,6 +13457,16 @@
             render();
         }
 
+        // Класс по длине текста карточки: в альбомной ориентации у карточки
+        // фиксированная высота, и длинный ответ набирается мельче (стили — в
+        // блоке «Альбомная ориентация телефона»). В книжной класс ни на что не влияет.
+        function getFlashcardTextLengthClass(text) {
+            const length = String(text || '').length;
+            if (length > 110) return ' is-very-long';
+            if (length > 40) return ' is-long';
+            return '';
+        }
+
         function renderFlashcardModeToolbar(folder, study) {
             const meta = getFlashcardModeMeta(study.mode);
             return `
@@ -13305,7 +13776,7 @@
                         </div>
                         <!-- На карточке только её текст: подписи «Лицевая/Оборотная сторона» и подсказка «Нажмите…» убраны намеренно. -->
                         <button class="flashcard-study-card ${study.flipped ? 'is-flipped' : ''}" onclick="flipFlashcard()">
-                            <div class="flashcard-study-text">${escapeHtml(study.flipped ? card.back : card.front)}</div>
+                            <div class="flashcard-study-text${getFlashcardTextLengthClass(study.flipped ? card.back : card.front)}">${escapeHtml(study.flipped ? card.back : card.front)}</div>
                             ${card.image ? `<img class="flashcard-study-image" src="${card.image}" loading="lazy" decoding="async" alt="">` : ''}
                         </button>
                         <!-- Переворот — тапом по карточке или кнопкой «Открыть» (первая в ряду: Открыть · Назад · Дальше; в «Только сложные» под «Назад» — «Суперсложные»). -->
@@ -13316,7 +13787,7 @@
                             ${study.onlyHard ? `<button class="module-action-btn secondary flashcard-superhard-btn ${card.superHard ? 'active' : ''}" onclick="toggleCurrentFlashcardSuperHard()" title="Отметить карточку суперсложной (розовая — уже отмечена)">Суперсложные</button>` : ''}
                         </div>
                     </div>
-                `, 'learning', 'compact-shell');
+                `, 'learning', 'compact-shell flashcard-flip-shell');
             }
 
             const chips = [

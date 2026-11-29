@@ -4,7 +4,7 @@
   "description": "Приложение для запоминания слов и текстов",
   "start_url": "./index.html",
   "display": "standalone",
-  "orientation": "portrait",
+  "orientation": "any",
   "background_color": "#1f1f1f",
   "theme_color": "#1f1f1f",
   "lang": "ru",
