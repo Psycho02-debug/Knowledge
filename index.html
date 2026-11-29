@@ -446,7 +446,8 @@
             border-radius: 50%;
             font-size: 1.8rem;
             position: fixed;
-            bottom: 28px;
+            /* Над полоской «домой» с запасом 8px; на компьютере — прежние 28px (v186). */
+            bottom: max(28px, calc(var(--safe-bottom) + 8px));
             right: 28px;
             cursor: pointer;
             box-shadow: var(--shadow-fab);
@@ -7176,10 +7177,13 @@
         }
 
         /* §css-tabbar — нижняя панель вкладок */
+        /* Отступ снизу — не меньше зоны полоски «домой» минус нижнее поле
+           панели (12px): пункты стоят над полоской, а сама плашка может
+           заходить в зону. На компьютере — прежние 18px (v186). */
         .tabbar {
             position: fixed;
             left: 50%;
-            bottom: 18px;
+            bottom: max(18px, calc(var(--safe-bottom) - 4px));
             transform: translateX(-50%);
             width: min(620px, calc(100% - 24px));
             background: rgb(28, 28, 28);
@@ -7333,7 +7337,7 @@
                 font-size: 1.5rem;
             }
             .tabbar {
-                bottom: 12px;
+                bottom: max(12px, calc(var(--safe-bottom) - 4px));
                 width: calc(100% - 16px);
                 padding: 10px 8px 12px;
             }

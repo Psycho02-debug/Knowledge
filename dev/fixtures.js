@@ -166,11 +166,22 @@
         return false;
     }
 
+    function isClipped(el, r) {
+        for (let e = el.parentElement; e && e !== document.body; e = e.parentElement) {
+            if (getComputedStyle(e).overflowX === 'visible') continue;
+            const a = e.getBoundingClientRect();
+            if (r.right > a.right + 1 || r.left < a.left - 1) return true;
+        }
+        return false;
+    }
+
     // Ждёт конца анимации появления (~1,5 с) и ищет нарушения у видимых кнопок.
     async function check(waitMs) {
         await new Promise(r => setTimeout(r, waitMs === undefined ? 1500 : waitMs));
         const z = dev.zones || SAFE.off;
         const W = innerWidth, H = innerHeight;
+        if (z === SAFE.landscape && W < H) return 'зоны «landscape», а окно книжное — сначала resize_window 852×393';
+        if (z === SAFE.portrait && W > H) return 'зоны «portrait», а окно альбомное — сначала resize_window preset mobile';
         const issues = [];
         const name = el => (el.className && typeof el.className === 'string' ? '.' + el.className.trim().split(/\s+/).join('.') : el.tagName) + ' «' + (el.textContent || el.getAttribute('aria-label') || '').trim().slice(0, 24) + '»';
         document.querySelectorAll('#app button, #app [onclick], .modal.show button').forEach(el => {
@@ -179,6 +190,8 @@
             if (getComputedStyle(el).visibility === 'hidden') return;
             // Полотно на весь экран (карточка-кнопка) заходит под зоны намеренно.
             if (r.height > H / 2 && r.width > W / 2) return;
+            // Кнопка за краем прокручиваемого вбок ряда (панель режимов) не видна — не нарушение.
+            if (isClipped(el, r)) return;
             if (r.top < z.top && (isPinned(el) || scrollY === 0)) issues.push('под часами: ' + name(el));
             if (r.left < z.left - 1) issues.push('слева под вырезом: ' + name(el));
             if (r.right > W - z.right + 1) issues.push('справа под вырезом: ' + name(el));
