@@ -1,4 +1,4 @@
-const CACHE = 'zapominalka-v179';
+const CACHE = 'zapominalka-v180';
 
 // Файлы приложения меняются с каждой версией — при установке их всегда проверяем на сервере.
 const APP_ASSETS = [
