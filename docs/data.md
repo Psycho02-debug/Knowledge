@@ -1,7 +1,7 @@
 # Состояние и данные
 
 > **Когда читать:** правка `state`, полей материала, ключей `localStorage`, индексов слов, записи на диск и запуска.  
-> **Версия:** v185 (2026-11-29). Место в коде — метка `§…` или имя функции (`grep -n "§css-…\|function имя(" index.html`).  
+> **Версия:** v188 (2026-12-01). Место в коде — метка `§…` или имя функции (`grep -n "§css-…\|function имя(" index.html`).  
 > **Связано:** [rendering.md](rendering.md) — кто читает данные при отрисовке, [practice.md](practice.md), [audio.md](audio.md) — пометка звука · наверх: [CLAUDE.md](../CLAUDE.md), [ARCHITECTURE.md](../ARCHITECTURE.md)
 
 ## Состояние
@@ -60,6 +60,7 @@
 | `flashcardSessionConfig`, `flashcardStudyState`, `courseStudyState` | Сеансы изучения; на диск не пишутся |
 | `practiceTextScale`, `practiceSizeControlOpen` | Размер текста (0.5–1.5) и открыт ли ползунок «Aa» |
 | `flashcardAutoReveal` | `{ enabled, seconds }` — «⏱ Автооткрытие» в режиме «Карточки» (v182); читается при запуске, пишется сразу |
+| `flashcardDoubleTap` | `true`/`false` — «2× Двойной тап» в режиме «Карточки» (v188); читается при запуске, пишется сразу |
 | `learningGuideOpen` | Раскрытые справки на экране «Обучение» |
 
 ### Переменные вне `state`
@@ -104,6 +105,7 @@
 | `darkTheme` | `'1'` — глубокая палитра, `'0'` — обычная. Пока ключа нет, тема следует системной | `toggleTheme()`, сразу |
 | `practiceTextScale` | Проценты строкой, например `'115'` | `setPracticeTextScale()`, сразу |
 | `flashcardAutoReveal` | JSON `{ enabled, seconds }` — «⏱ Автооткрытие» в режиме «Карточки»: включено ли и сколько секунд держать оборот (0,5, 0,7, 1, дальше шаг 0,5 до 5 и 1 до 60; 0,7 — с v183) | `toggleFlashcardAutoReveal()`, `changeFlashcardAutoRevealSeconds()`, сразу; читает `loadFlashcardAutoReveal()` при запуске |
+| `flashcardDoubleTap` | `'1'` / `'0'` — «2× Двойной тап» в режиме «Карточки»: «Дальше» сначала открывает оборот, второе — следующая карточка (v188) | `toggleFlashcardDoubleTap()`, сразу; читает `loadFlashcardDoubleTap()` при запуске |
 | `audioPlayerRate` | Скорость плеера озвучки — одно из `AUDIO_PLAYER_RATES`: от `'0.5'` до `'2'`; чужое значение читается как `1` | `setAudioPlayerRate()`, по выбору в списке |
 | `wordMemorizerBuiltInSets` | JSON-массив названий готовых наборов карточек, которые уже предлагались | `ensureBuiltInFlashcardFolders()`, при запуске, только если список изменился |
 

@@ -5509,7 +5509,7 @@
             cursor: default;
         }
 
-        /* «↺ Начать заново» и «⏱ Автооткрытие» — одной строкой под подзаголовком. */
+        /* «↺ Начать заново», «⏱ Автооткрытие» и «2× Двойной тап» — одной строкой под подзаголовком. */
         .flashcard-toolbar-actions {
             display: flex;
             align-items: center;
@@ -8033,6 +8033,11 @@
                 font-size: 16px;
             }
 
+            /* «2×» на боку без подписи: «Двойной тап» отнимал место у названия. */
+            .flashcard-flip-shell .flashcard-double-tap-btn .fc-label {
+                display: none;
+            }
+
             .flashcard-flip-shell .icon-ghost-btn {
                 width: 38px;
                 height: 38px;
@@ -8289,6 +8294,13 @@
 
             .flashcard-flip-shell .flashcard-auto-ctl {
                 gap: 2px;
+            }
+
+            /* «⏱ N с − +» занимает место «2×», а на узком iPhone «2×» налезал
+               бы на «☆». Режимы взаимоисключающие: пока таймер включён, «2×»
+               спрятан; выключили «⏱» — «2×» снова в ряду. */
+            .flashcard-flip-shell .flashcard-auto-ctl.is-on + .flashcard-double-tap-btn {
+                display: none;
             }
 
             .flashcard-flip-shell .flashcard-auto-step {
@@ -8817,6 +8829,18 @@
         function saveFlashcardAutoReveal() {
             try {
                 localStorage.setItem('flashcardAutoReveal', JSON.stringify(state.flashcardAutoReveal));
+            } catch (e) {}
+        }
+
+        function loadFlashcardDoubleTap() {
+            try {
+                state.flashcardDoubleTap = localStorage.getItem('flashcardDoubleTap') === '1';
+            } catch (e) {}
+        }
+
+        function saveFlashcardDoubleTap() {
+            try {
+                localStorage.setItem('flashcardDoubleTap', state.flashcardDoubleTap ? '1' : '0');
             } catch (e) {}
         }
 
@@ -10411,6 +10435,10 @@
             // оборот, через seconds секунд — следующая карточка. Живёт в
             // localStorage 'flashcardAutoReveal', пока пользователь сам не выключит.
             flashcardAutoReveal: { enabled: false, seconds: 2 },
+            // «2× Двойной тап» в режиме «Карточки» (v188): «Дальше» на закрытой
+            // карточке открывает оборот, второе «Дальше» — следующая карточка.
+            // С «⏱ Автооткрытием» взаимоисключающие. localStorage 'flashcardDoubleTap'.
+            flashcardDoubleTap: false,
             flashcardStudyState: getDefaultFlashcardStudyState(),
             courseStudyState: getDefaultCourseStudyState(),
             practiceTextScale: 1,
@@ -13956,6 +13984,7 @@
                             <div class="flashcard-toolbar-actions">
                                 <button class="flashcard-restart-btn" onclick="restartFlashcardFromStart()" ${study.current === 0 ? 'disabled' : ''} title="Вернуться к первой карточке (R)" aria-label="Начать заново">↺<span class="fc-label"> Начать заново</span></button>
                                 ${renderFlashcardAutoRevealControl()}
+                                ${renderFlashcardDoubleTapControl()}
                             </div>
                         ` : ''}
                     </div>
@@ -20352,7 +20381,30 @@
         function toggleFlashcardAutoReveal() {
             state.flashcardAutoReveal.enabled = !state.flashcardAutoReveal.enabled;
             if (!state.flashcardAutoReveal.enabled) cancelFlashcardAutoAdvance();
+            if (state.flashcardAutoReveal.enabled && state.flashcardDoubleTap) {
+                state.flashcardDoubleTap = false;
+                saveFlashcardDoubleTap();
+            }
             saveFlashcardAutoReveal();
+            render();
+        }
+
+        // «2× Двойной тап»: «Дальше» на закрытой карточке сначала открывает
+        // оборот (без таймера), второе «Дальше» — следующая карточка. Включение
+        // выключает «⏱ Автооткрытие» и наоборот.
+        function renderFlashcardDoubleTapControl() {
+            const on = Boolean(state.flashcardDoubleTap);
+            return `<button class="flashcard-restart-btn flashcard-auto-btn flashcard-double-tap-btn ${on ? 'active' : ''}" onclick="toggleFlashcardDoubleTap()" aria-pressed="${on ? 'true' : 'false'}" title="«Дальше» сначала открывает оборот, второе нажатие — следующая карточка" aria-label="Двойной тап">2×<span class="fc-label"> Двойной тап</span></button>`;
+        }
+
+        function toggleFlashcardDoubleTap() {
+            state.flashcardDoubleTap = !state.flashcardDoubleTap;
+            if (state.flashcardDoubleTap && state.flashcardAutoReveal.enabled) {
+                state.flashcardAutoReveal.enabled = false;
+                cancelFlashcardAutoAdvance();
+                saveFlashcardAutoReveal();
+            }
+            saveFlashcardDoubleTap();
             render();
         }
 
@@ -20379,6 +20431,11 @@
             if (direction > 0 && !wasWaiting && !study.flipped && state.flashcardAutoReveal.enabled) {
                 study.flipped = true;
                 startFlashcardAutoAdvance(study);
+                render();
+                return;
+            }
+            if (direction > 0 && !study.flipped && state.flashcardDoubleTap) {
+                study.flipped = true;
                 render();
                 return;
             }
@@ -23304,6 +23361,7 @@
         loadTheme();
         loadPracticeTextScale();
         loadFlashcardAutoReveal();
+        loadFlashcardDoubleTap();
         // §js-startup — запуск, диспетчер клавиатуры, loadData
         // Остатки автоматической озвучки (до v138): выбор голоса и скорости.
         // Кэш скачанных нейроголосов удаляет service worker при обновлении.

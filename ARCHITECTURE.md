@@ -2,7 +2,7 @@
 
 Обзор для того, кто открывает проект без истории переписки: из чего он состоит, где что лежит в `index.html`, какие есть экраны и режимы, как устроены офлайн и зависимости, какие известны риски. Подсистемы подробно — в [docs/](docs/) (список — §2), правила и маршрут «задача → документ» — в [CLAUDE.md](CLAUDE.md), поведение для пользователя — в [README.md](README.md).
 
-**Версия:** v187 (2026-11-29), `index.html` — около 23 800 строк, 1,2 МБ (по сети около 230 КБ: GitHub Pages отдаёт его сжатым gzip). Номеров строк в документах нет: место в коде задаётся **меткой** `§…` (комментарий в `index.html`, `grep -n "§css-flashcards-study" index.html`) или именем функции (`grep -n "function имя(" index.html`). Карта экранов — [docs/screens.md](docs/screens.md), общий облик — [docs/design.md](docs/design.md), типичные просьбы — [docs/requests.md](docs/requests.md).
+**Версия:** v188 (2026-12-01), `index.html` — около 23 800 строк, 1,2 МБ (по сети около 230 КБ: GitHub Pages отдаёт его сжатым gzip). Номеров строк в документах нет: место в коде задаётся **меткой** `§…` (комментарий в `index.html`, `grep -n "§css-flashcards-study" index.html`) или именем функции (`grep -n "function имя(" index.html`). Карта экранов — [docs/screens.md](docs/screens.md), общий облик — [docs/design.md](docs/design.md), типичные просьбы — [docs/requests.md](docs/requests.md).
 
 ---
 
@@ -334,6 +334,7 @@ getStudyNavigationMeta / navigateToTerm ◄── studyQueue ◄── openText 
 | Версия | Дата | Что изменилось | Где описано |
 |---|---|---|---|
 | v186 | 2026-11-29 | Нижняя панель вкладок и круглая «+» в «Материалах» — над полоской «домой» (`--safe-bottom`); на компьютере отступы прежние. `dev.check`: проверка ориентации окна, ряды с прокруткой вбок | [docs/design.md](docs/design.md), [docs/workflow.md](docs/workflow.md) |
+| v188 | 2026-12-01 | «Карточки»: режим «2× Двойной тап» рядом с «⏱» — «Дальше» сначала открывает оборот, второе «Дальше» листает; с автооткрытием взаимоисключающие | [docs/flashcards.md](docs/flashcards.md), [docs/data.md](docs/data.md) |
 | v187 | 2026-11-29 | Стрелки ‹ › «Теста» — над полоской «домой»: у `.quiz-area` заливка анимации `backwards`, без остаточного `transform` | ARCHITECTURE §7, [docs/design.md](docs/design.md) |
 | v185 | 2026-11-29 | Документация для быстрой ориентации: метки `§css-…` / `§js-…` в `index.html` вместо номеров строк, карта экранов, общий облик, типичные просьбы; папка `dev/` (сервер, тестовые данные, проверки, версия, выкладка) | [docs/screens.md](docs/screens.md), [docs/design.md](docs/design.md), [docs/requests.md](docs/requests.md), [docs/workflow.md](docs/workflow.md) |
 | v184 | 2026-11-29 | «Карточки» в книжной: карточка сплошная на весь экран, без панели вкладок; сверху значки ← ↺ ⏱ ☆ ✎ без подписей, под ними название и номер, внизу «Открыть · Назад · Дальше» | [flashcards.md](docs/flashcards.md) |
