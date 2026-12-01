@@ -8186,6 +8186,13 @@
                 display: none;
             }
 
+            /* Зелёные «свечения» фона тёмной темы (--bg-primary, вверху слева и
+               справа) ложились ровно под ряд значков, и на iPhone верх экрана
+               выглядел размытым. Здесь фон ровный. */
+            body:has(.app-shell.flashcard-flip-shell) {
+                background: var(--bg-secondary);
+            }
+
             .app-shell.flashcard-flip-shell {
                 --fc-pad-x: 14px;
                 --fc-top: calc(var(--safe-top) + 6px);
@@ -8278,7 +8285,7 @@
                 background: none;
                 font-size: 19px;
                 line-height: 1;
-                color: var(--text-tertiary);
+                color: var(--text-secondary);
             }
 
             .flashcard-flip-shell .flashcard-restart-btn.flashcard-auto-btn {
