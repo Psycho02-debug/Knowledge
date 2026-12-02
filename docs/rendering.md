@@ -1,7 +1,7 @@
 # Отрисовка экрана
 
 > **Когда читать:** правка `render`, `setAppHtml`/`patchChildNodes`, разметки экранов, чипов слов, стилей практики, анимаций, длинных списков.  
-> **Версия:** v191 (2026-12-02). Место в коде — метка `§…` или имя функции (`grep -n "§css-…\|function имя(" index.html`).  
+> **Версия:** v195 (2026-12-02). Место в коде — метка `§…` или имя функции (`grep -n "§css-…\|function имя(" index.html`).  
 > **Связано:** [data.md](data.md), [practice.md](practice.md), [performance.md](performance.md) · наверх: [CLAUDE.md](../CLAUDE.md), [ARCHITECTURE.md](../ARCHITECTURE.md)
 
 ## Конвейер
@@ -35,7 +35,7 @@ render()
      │     другое число узлов верхнего уровня → innerHTML (экран перестроен, а у фрагмента шаблона innerHTML нет)
      │     исключение → innerHTML (запасной путь)
      ├─ после: texts → initTermCardSwipe() (только сенсорный экран) и initDragReorder()
-     ├─ syncFlashcardTimer(), syncDockSpacing()
+     ├─ syncDockSpacing()
      ├─ вернуть прокрутку, если это тот же экран
      ├─ практика: syncPracticeTextAnchor() (закрепить положение текста при входе),
      │     restorePracticeScrollAnchor() (докрутить на сдвиг слова, запомненного до отрисовки)

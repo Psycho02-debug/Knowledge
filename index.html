@@ -6579,257 +6579,6 @@
             font-weight: 700;
         }
 
-        .flashcard-timer-panel {
-            margin-bottom: 20px;
-            padding: 16px 18px;
-            border-radius: 24px;
-            background: linear-gradient(180deg, rgba(255,255,255,0.03), rgba(255,255,255,0.015));
-            border: 1px solid rgba(255,255,255,0.05);
-            box-shadow: var(--shadow-card);
-        }
-
-        .flashcard-timer-grid {
-            display: grid;
-            grid-template-columns: repeat(2, minmax(0, 1fr));
-            gap: 12px;
-            align-items: stretch;
-        }
-
-        .flashcard-timer-toggle,
-        .flashcard-timer-field {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            border-radius: 18px;
-            background: rgba(255,255,255,0.04);
-            border: 1px solid rgba(255,255,255,0.05);
-            padding: 14px 16px;
-            color: var(--text-primary);
-            font-size: 0.95rem;
-            font-weight: 700;
-        }
-
-        .flashcard-timer-toggle input {
-            width: 18px;
-            height: 18px;
-            accent-color: var(--accent-primary);
-            flex-shrink: 0;
-        }
-
-        .flashcard-timer-field {
-            justify-content: space-between;
-            gap: 14px;
-        }
-
-        .flashcard-timer-field span {
-            color: var(--text-secondary);
-            font-size: 0.86rem;
-            font-weight: 800;
-            text-transform: uppercase;
-            letter-spacing: 0.08em;
-        }
-
-        .flashcard-timer-field input {
-            width: 86px;
-            padding: 10px 12px;
-            border-radius: 12px;
-            border: 1px solid var(--border-input);
-            background: var(--bg-input);
-            color: var(--text-primary);
-            font: inherit;
-            text-align: center;
-        }
-
-        .flashcard-timer-note {
-            margin-top: 10px;
-            color: var(--text-tertiary);
-            font-size: 0.88rem;
-            line-height: 1.45;
-        }
-
-        .flashcard-session-card {
-            width: 100%;
-            padding: 24px 22px;
-            border-radius: 30px;
-            background: linear-gradient(180deg, rgba(255,255,255,0.03), rgba(255,255,255,0.01));
-            border: 1px solid rgba(255,255,255,0.05);
-            box-shadow: var(--shadow-card);
-            display: flex;
-            flex-direction: column;
-            gap: 18px;
-        }
-
-        .flashcard-session-head {
-            display: flex;
-            justify-content: space-between;
-            align-items: flex-start;
-            gap: 14px;
-            flex-wrap: wrap;
-        }
-
-        .flashcard-session-kicker {
-            color: var(--accent-primary);
-            font-size: 0.82rem;
-            font-weight: 800;
-            letter-spacing: 0.12em;
-            text-transform: uppercase;
-        }
-
-        .flashcard-session-title {
-            font-family: 'Space Grotesk', 'Inter', sans-serif;
-            font-size: 1.8rem;
-            line-height: 0.98;
-            font-weight: 700;
-        }
-
-        .flashcard-session-subtitle {
-            color: var(--text-secondary);
-            font-size: 0.98rem;
-            line-height: 1.45;
-            max-width: 560px;
-        }
-
-        .flashcard-session-chips {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 8px;
-        }
-
-        .flashcard-session-chip {
-            padding: 9px 12px;
-            border-radius: 999px;
-            background: rgba(255,255,255,0.06);
-            color: var(--text-primary);
-            font-size: 0.9rem;
-            font-weight: 800;
-        }
-
-        .flashcard-session-chip.timer {
-            background: rgba(181, 204, 113, 0.14);
-            color: var(--accent-primary);
-        }
-
-        .flashcard-session-body {
-            padding: 18px;
-            border-radius: 24px;
-            background: rgba(255,255,255,0.03);
-            border: 1px solid rgba(255,255,255,0.05);
-            display: flex;
-            flex-direction: column;
-            gap: 16px;
-        }
-
-        .flashcard-question-label {
-            color: var(--text-tertiary);
-            font-size: 0.78rem;
-            font-weight: 800;
-            letter-spacing: 0.12em;
-            text-transform: uppercase;
-        }
-
-        .flashcard-question-text {
-            font-family: 'Space Grotesk', 'Inter', sans-serif;
-            font-size: clamp(1.3rem, 3.8vw, 2.3rem);
-            line-height: 1.08;
-            font-weight: 700;
-        }
-
-        .flashcard-question-subtext {
-            color: var(--text-secondary);
-            font-size: 1rem;
-            line-height: 1.5;
-        }
-
-        .flashcard-session-image {
-            width: 100%;
-            max-height: 220px;
-            object-fit: cover;
-            border-radius: 20px;
-            box-shadow: var(--shadow-card);
-        }
-
-        .flashcard-browse-side-toggle {
-            display: flex;
-            gap: 10px;
-            flex-wrap: wrap;
-        }
-
-        .flashcard-browse-side-btn {
-            flex: 1;
-            min-width: 180px;
-            padding: 12px 14px;
-            border-radius: 16px;
-            border: 1px solid var(--border-color);
-            background: rgba(255, 255, 255, 0.04);
-            color: var(--text-secondary);
-            font-family: inherit;
-            font-size: 0.95rem;
-            font-weight: 800;
-            cursor: pointer;
-            transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
-        }
-
-        .flashcard-browse-side-btn:hover {
-            transform: translateY(-1px);
-        }
-
-        .flashcard-browse-side-btn.active {
-            background: linear-gradient(135deg, rgba(111, 130, 48, 0.96) 0%, rgba(83, 101, 34, 0.96) 100%);
-            color: #f7fbdf;
-            border-color: rgba(184, 214, 84, 0.34);
-            box-shadow: 0 10px 22px rgba(94, 112, 36, 0.16);
-        }
-
-        .flashcard-browse-list {
-            margin-top: 6px;
-        }
-
-        .flashcard-browse-list .flashcard-row.attention {
-            border-color: rgba(181, 204, 113, 0.22);
-            box-shadow: 0 10px 28px rgba(80, 95, 32, 0.14);
-        }
-
-        .flashcard-input-stack {
-            display: flex;
-            flex-direction: column;
-            gap: 12px;
-        }
-
-        .flashcard-input-field {
-            width: 100%;
-            padding: 15px 16px;
-            border-radius: 14px;
-            border: 2px solid var(--border-input);
-            background: var(--bg-input);
-            color: var(--text-primary);
-            font: inherit;
-            outline: none;
-            transition: border-color 0.2s ease, box-shadow 0.2s ease;
-        }
-
-        .flashcard-input-field:focus {
-            border-color: var(--accent-primary);
-            box-shadow: 0 0 0 4px rgba(181, 204, 113, 0.12);
-        }
-
-        .flashcard-feedback {
-            padding: 13px 14px;
-            border-radius: 16px;
-            font-size: 0.95rem;
-            font-weight: 700;
-            line-height: 1.4;
-        }
-
-        .flashcard-feedback.correct {
-            background: var(--accent-correct);
-            color: var(--accent-correct-text);
-        }
-
-        .flashcard-feedback.wrong {
-            background: var(--accent-wrong);
-            color: var(--accent-wrong-text);
-        }
-
         .recent-grid,
         .knowledge-grid {
             display: grid;
@@ -7408,16 +7157,7 @@
                 min-width: 0;
                 height: 180px;
             }
-            .flashcard-timer-grid {
-                grid-template-columns: 1fr;
-            }
-            .flashcard-session-card {
-                padding: 20px 16px;
-                border-radius: 24px;
-            }
-            .flashcard-session-title {
-                font-size: 1.5rem;
-            }
+
             .tabbar {
                 bottom: max(12px, calc(var(--safe-bottom) - 4px));
                 width: calc(100% - 16px);
@@ -7960,9 +7700,9 @@
                 text-overflow: ellipsis;
             }
 
-            /* Остальные режимы карточек (просмотр, заучивание, письмо, тест,
-               пары): шапка экрана и шапка занятия ужимаются, подзаголовки —
-               прочь: они повторяют название режима и отнимали полэкрана. */
+            /* Экран «Карточки завершены» (до v195 — и режимы «Просмотр»,
+               «Заучивание», «Письмо», «Тест», «Подбор»): шапка ужимается,
+               подзаголовок — прочь, он повторяет название режима. */
             .app-shell:has(.flashcard-study-layout) .app-toolbar {
                 align-items: center;
                 margin-bottom: 10px;
@@ -7973,8 +7713,7 @@
                 margin: 0;
             }
 
-            .app-shell:has(.flashcard-study-layout) .app-page-subtitle,
-            .flashcard-session-subtitle {
+            .app-shell:has(.flashcard-study-layout) .app-page-subtitle {
                 display: none;
             }
 
@@ -7983,38 +7722,7 @@
                 height: 40px;
             }
 
-            .flashcard-session-card {
-                padding: 14px 16px;
-                gap: 12px;
-                border-radius: 24px;
-            }
-
-            .flashcard-session-head {
-                align-items: center;
-                gap: 10px;
-            }
-
-            .flashcard-session-head > div:first-child {
-                display: flex;
-                align-items: baseline;
-                gap: 10px;
-            }
-
-            .flashcard-session-title {
-                font-size: 1.3rem;
-            }
-
-            .flashcard-session-chip {
-                padding: 6px 10px;
-                font-size: 0.82rem;
-            }
-
-            .flashcard-session-body {
-                padding: 14px 16px;
-                gap: 12px;
-            }
-
-            /* Варианты ответа (тест по материалу, заучивание и тест карточек) —
+            /* Варианты ответа (тест по материалу) —
                в две колонки: все видны сразу, без прокрутки. */
             .quiz-options {
                 display: grid;
@@ -10212,14 +9920,6 @@
             return changed;
         }
 
-        // §js-defaults — значения по умолчанию, профиль
-        function getDefaultFlashcardSessionConfig() {
-            return {
-                timerEnabled: false,
-                answerSeconds: 20
-            };
-        }
-
         function getDefaultFlashcardStudyState() {
             return {
                 mode: 'flashcards',
@@ -10229,30 +9929,14 @@
                 current: 0,
                 currentCardIndex: null,
                 flipped: false,
-                browseSide: 'front',
                 completed: false,
                 shuffle: false,
-                timerEnabled: false,
-                answerSeconds: 20,
-                deadlineAt: 0,
-                prompt: null,
-                answered: false,
-                isCorrect: null,
-                feedback: '',
-                inputValue: '',
-                queue: [],
-                cardPerformance: {},
                 stats: {
                     correct: 0,
                     wrong: 0,
-                    answered: 0,
-                    mastered: 0,
                     startedAt: 0,
                     finishedAt: 0
                 },
-                testQuestions: [],
-                testIndex: 0,
-                matchState: null,
                 lastReveal: null
             };
         }
@@ -10577,7 +10261,6 @@
                 cards: false,
                 courses: false
             },
-            flashcardSessionConfig: getDefaultFlashcardSessionConfig(),
             // «⏱ Автооткрытие» в режиме «Карточки»: «Дальше» сначала показывает
             // оборот, через seconds секунд — следующая карточка. Живёт в
             // localStorage 'flashcardAutoReveal', пока пользователь сам не выключит.
@@ -10824,10 +10507,9 @@
 
         document.addEventListener('visibilitychange', function() {
             if (document.hidden) {
-                // Гасим таймер и сбрасываем несохранённое, чтобы в фоне
-                // приложение не будило процессор вообще. Идущую запись голоса
-                // останавливаем и сохраняем: в фоне iPhone всё равно глушит микрофон.
-                clearFlashcardTimer();
+                // Сбрасываем несохранённое, чтобы в фоне приложение не будило
+                // процессор вообще. Идущую запись голоса останавливаем и
+                // сохраняем: в фоне iPhone всё равно глушит микрофон.
                 if (audioRecording) stopAudioRecording();
                 flushPendingPersistence();
                 return;
@@ -10835,8 +10517,6 @@
             if (renderQueuedWhileHidden) {
                 renderQueuedWhileHidden = false;
                 render();
-            } else {
-                syncFlashcardTimer();
             }
         });
 
@@ -11644,7 +11324,6 @@
                 state.view = 'term_chooser';
                 setAppHtml(app, renderChooserView(), canPatchDom);
             }
-            syncFlashcardTimer();
             syncDockSpacing();
 
             // Возвращаем позицию сразу после пересборки DOM, до отрисовки кадра,
@@ -13250,61 +12929,6 @@
 
                 <button class="module-action-btn secondary flashcard-import-btn" onclick="showFlashcardImportModal()">Загрузить список карточек</button>
 
-                <div class="flashcard-timer-panel">
-                    <div class="flashcard-timer-grid">
-                        <label class="flashcard-timer-toggle">
-                            <input type="checkbox" ${state.flashcardSessionConfig.timerEnabled ? 'checked' : ''} onchange="setFlashcardTimerEnabled(this.checked)">
-                            <span>Таймер ответа</span>
-                        </label>
-                        <label class="flashcard-timer-field">
-                            <span>Срок ответа, сек</span>
-                            <input type="number" id="flashcardAnswerSeconds" min="5" max="300" value="${getConfiguredFlashcardAnswerSeconds()}" onchange="setFlashcardAnswerSeconds(this.value)">
-                        </label>
-                    </div>
-                    <div class="flashcard-timer-note">Таймер применяется в режимах Заучивание, Письмо, Тест и Подбор. В Подборе лимит работает на каждый раунд.</div>
-                </div>
-
-                <div class="home-section-header" style="margin-top:4px;">
-                    <div class="home-section-title" style="font-size:1.25rem;">Форматы</div>
-                </div>
-                <div class="folder-games-grid">
-                    <button class="folder-game-card quiz" onclick="startFlashcardMode('learn')" ${folder.cards.length ? '' : 'disabled'}>
-                        <div class="folder-game-card-head">
-                            <div class="folder-game-title">Заучивание</div>
-                            <div class="folder-game-badge">Адаптивно</div>
-                        </div>
-                        <div class="folder-game-desc">Выбор ответа, верно или неверно и письменные ответы с автоматическим повтором слабых карточек.</div>
-                    </button>
-                    <button class="folder-game-card" onclick="startFlashcardMode('write')" ${folder.cards.length ? '' : 'disabled'}>
-                        <div class="folder-game-card-head">
-                            <div class="folder-game-title">Письмо</div>
-                            <div class="folder-game-badge">Вспоминание</div>
-                        </div>
-                        <div class="folder-game-desc">Смотрите определение и сами вписывайте термин. Неправильные карточки вернутся в повтор.</div>
-                    </button>
-                    <button class="folder-game-card quiz" onclick="startFlashcardMode('test')" ${folder.cards.length ? '' : 'disabled'}>
-                        <div class="folder-game-card-head">
-                            <div class="folder-game-title">Тест</div>
-                            <div class="folder-game-badge">Смешанный</div>
-                        </div>
-                        <div class="folder-game-desc">Случайно сгенерированный экзамен: выбор ответа, верно или неверно и письменный ответ.</div>
-                    </button>
-                    <button class="folder-game-card matching" onclick="startFlashcardMode('match')" ${folder.cards.length >= 2 ? '' : 'disabled'}>
-                        <div class="folder-game-card-head">
-                            <div class="folder-game-title">Подбор</div>
-                            <div class="folder-game-badge">На скорость</div>
-                        </div>
-                        <div class="folder-game-desc">Соединяйте термин и определение перетаскиванием или кликами. Чем быстрее очистите поле, тем лучше.</div>
-                    </button>
-                    <button class="folder-game-card" onclick="startFlashcardMode('browse')" ${folder.cards.length ? '' : 'disabled'}>
-                        <div class="folder-game-card-head">
-                            <div class="folder-game-title">Просмотр карточек</div>
-                            <div class="folder-game-badge">Все карточки</div>
-                        </div>
-                        <div class="folder-game-desc">Просматривайте весь набор списком, выбирайте, какую сторону показывать первой, и отмечайте сложные карточки.</div>
-                    </button>
-                </div>
-
                 ${folder.cards.length ? `
                     <div class="home-section-header flashcard-list-section">
                         <div class="home-section-title">Карточки в папке</div>
@@ -14148,249 +13772,19 @@
         }
 
         function renderFlashcardModeComplete(folder, study) {
-            const meta = getFlashcardModeMeta(study.mode);
-            const totalForSummary = study.mode === 'flashcards'
-                ? study.order.length
-                : (study.mode === 'match'
-                    ? (study.matchState?.totalPairs || 0)
-                    : study.stats.answered);
-            const correctForSummary = study.mode === 'flashcards'
-                ? study.order.length
-                : (study.mode === 'match'
-                    ? Math.max(0, (study.matchState?.totalPairs || 0) - (study.matchState?.errors || 0))
-                    : study.stats.correct);
             return `
                 ${renderFlashcardModeToolbar(folder, study)}
                 <div class="flashcard-study-layout">
                     <div class="flashcard-complete-card">
                         <div class="flashcard-complete-icon">✓</div>
-                        <div class="flashcard-complete-title">${escapeHtml(meta.title)} завершён</div>
+                        <div class="flashcard-complete-title">Карточки пройдены</div>
                         <div class="flashcard-complete-desc">
-                            Правильных: ${correctForSummary} · Всего: ${totalForSummary} · Время: ${getFlashcardSessionTimeText(study)}
+                            Карточек: ${study.order.length} · Время: ${getFlashcardSessionTimeText(study)}
                         </div>
                         <div class="flashcard-study-buttons">
                             <button class="profile-link-btn" onclick="restartFlashcardStudy(${study.shuffle ? 'true' : 'false'})">Пройти снова</button>
-                            ${study.mode === 'flashcards'
-                                ? `<button class="module-action-btn secondary" onclick="restartFlashcardStudy(true)">Перемешать</button>`
-                                : `<button class="module-action-btn secondary" onclick="goBackToFlashcardFolder()">К папке</button>`}
+                            <button class="module-action-btn secondary" onclick="restartFlashcardStudy(true)">Перемешать</button>
                         </div>
-                    </div>
-                </div>
-            `;
-        }
-
-        function renderFlashcardStudyHeader(study, chips) {
-            const meta = getFlashcardModeMeta(study.mode);
-            return `
-                <div class="flashcard-session-card">
-                    <div class="flashcard-session-head">
-                        <div>
-                            <div class="flashcard-session-kicker">${escapeHtml(meta.kicker)}</div>
-                            <div class="flashcard-session-title">${escapeHtml(meta.title)}</div>
-                            <div class="flashcard-session-subtitle">${escapeHtml(meta.subtitle)}</div>
-                        </div>
-                        <div class="flashcard-session-chips">${chips}</div>
-                    </div>
-            `;
-        }
-
-        function renderFlashcardPromptImage(card) {
-            return card && card.image
-                ? `<img class="flashcard-session-image" src="${card.image}" loading="lazy" decoding="async" alt="">`
-                : '';
-        }
-
-        function renderFlashcardLearnBody(folder, study) {
-            const prompt = study.prompt;
-            const card = folder.cards[prompt.cardIndex];
-            let bodyHtml = `
-                <div class="flashcard-session-body">
-                    <div class="flashcard-question-label">${escapeHtml(prompt.label)}</div>
-                    <div class="flashcard-question-text">${escapeHtml(prompt.promptText)}</div>
-                    ${renderFlashcardPromptImage(card)}
-            `;
-            if (prompt.kind === 'multiple') {
-                bodyHtml += `
-                    <div class="quiz-options">
-                        ${prompt.options.map((option, index) => `
-                            <button class="quiz-option" ${study.answered ? 'disabled' : ''} onclick="submitFlashcardLearnChoice(${index})">
-                                <span class="option-letter">${optionLetters[index] || ''}</span>
-                                ${escapeHtml(option.value)}
-                            </button>
-                        `).join('')}
-                    </div>
-                `;
-            } else if (prompt.kind === 'boolean') {
-                bodyHtml += `
-                    <div class="flashcard-question-subtext">${escapeHtml(prompt.statementText)}</div>
-                    <div class="flashcard-study-buttons">
-                        <button class="profile-link-btn" ${study.answered ? 'disabled' : ''} onclick="submitFlashcardLearnBoolean(true)">Верно</button>
-                        <button class="module-action-btn secondary" ${study.answered ? 'disabled' : ''} onclick="submitFlashcardLearnBoolean(false)">Неверно</button>
-                    </div>
-                `;
-            } else {
-                bodyHtml += `
-                    <div class="flashcard-input-stack">
-                        <input id="flashcardStudyInput" class="flashcard-input-field" type="text" value="${escapeHtmlAttr(study.inputValue)}" placeholder="Введите термин..." oninput="updateFlashcardInputValue(this.value)" onkeydown="if(event.key==='Enter')submitFlashcardLearnWrite()">
-                        <div class="flashcard-study-buttons">
-                            <button class="profile-link-btn" ${study.answered ? 'disabled' : ''} onclick="submitFlashcardLearnWrite()">Проверить</button>
-                        </div>
-                    </div>
-                `;
-            }
-            if (study.feedback) {
-                bodyHtml += `<div class="flashcard-feedback ${study.isCorrect ? 'correct' : 'wrong'}">${escapeHtml(study.feedback)}</div>`;
-            }
-            bodyHtml += `</div>`;
-            return bodyHtml;
-        }
-
-        function renderFlashcardWriteBody(folder, study) {
-            const prompt = study.prompt;
-            const card = folder.cards[prompt.cardIndex];
-            return `
-                <div class="flashcard-session-body">
-                    <div class="flashcard-question-label">Письмо</div>
-                    <div class="flashcard-question-text">${escapeHtml(prompt.promptText)}</div>
-                    <div class="flashcard-question-subtext">Напишите термин по определению. Неверные карточки автоматически вернутся в повтор.</div>
-                    ${renderFlashcardPromptImage(card)}
-                    <div class="flashcard-input-stack">
-                        <input id="flashcardStudyInput" class="flashcard-input-field" type="text" value="${escapeHtmlAttr(study.inputValue)}" placeholder="Введите термин..." oninput="updateFlashcardInputValue(this.value)" onkeydown="if(event.key==='Enter')submitFlashcardWriteAnswer()">
-                        <div class="flashcard-study-buttons">
-                            <button class="profile-link-btn" ${study.answered ? 'disabled' : ''} onclick="submitFlashcardWriteAnswer()">Проверить</button>
-                        </div>
-                    </div>
-                    ${study.feedback ? `<div class="flashcard-feedback ${study.isCorrect ? 'correct' : 'wrong'}">${escapeHtml(study.feedback)}</div>` : ''}
-                </div>
-            `;
-        }
-
-        function renderFlashcardTestBody(folder, study) {
-            const prompt = study.prompt;
-            const card = folder.cards[prompt.cardIndex];
-            let content = `
-                <div class="flashcard-session-body">
-                    <div class="flashcard-question-label">${escapeHtml(prompt.label)}</div>
-                    <div class="flashcard-question-text">${escapeHtml(prompt.kind === 'boolean' ? prompt.promptText : prompt.promptText)}</div>
-                    ${renderFlashcardPromptImage(card)}
-            `;
-            if (prompt.kind === 'multiple') {
-                content += `
-                    <div class="quiz-options">
-                        ${prompt.options.map((option, index) => `
-                            <button class="quiz-option" ${study.answered ? 'disabled' : ''} onclick="submitFlashcardTestChoice(${index})">
-                                <span class="option-letter">${optionLetters[index] || ''}</span>
-                                ${escapeHtml(option.value)}
-                            </button>
-                        `).join('')}
-                    </div>
-                `;
-            } else if (prompt.kind === 'boolean') {
-                content += `
-                    <div class="flashcard-question-subtext">${escapeHtml(prompt.statementText)}</div>
-                    <div class="flashcard-study-buttons">
-                        <button class="profile-link-btn" ${study.answered ? 'disabled' : ''} onclick="submitFlashcardTestBoolean(true)">Верно</button>
-                        <button class="module-action-btn secondary" ${study.answered ? 'disabled' : ''} onclick="submitFlashcardTestBoolean(false)">Неверно</button>
-                    </div>
-                `;
-            } else {
-                content += `
-                    <div class="flashcard-input-stack">
-                        <input id="flashcardStudyInput" class="flashcard-input-field" type="text" value="${escapeHtmlAttr(study.inputValue)}" placeholder="Введите термин..." oninput="updateFlashcardInputValue(this.value)" onkeydown="if(event.key==='Enter')submitFlashcardTestWrite()">
-                        <div class="flashcard-study-buttons">
-                            <button class="profile-link-btn" ${study.answered ? 'disabled' : ''} onclick="submitFlashcardTestWrite()">Ответить</button>
-                        </div>
-                    </div>
-                `;
-            }
-            content += `${study.feedback ? `<div class="flashcard-feedback ${study.isCorrect ? 'correct' : 'wrong'}">${escapeHtml(study.feedback)}</div>` : ''}</div>`;
-            return content;
-        }
-
-        function renderFlashcardMatchBody(folder, study) {
-            const matchState = study.matchState;
-            if (!matchState) return '';
-            const roundTotal = matchState.rounds.length;
-            const currentRoundNumber = Math.min(matchState.currentRound + 1, roundTotal);
-            const matchedCount = matchState.matched.length + matchState.rounds.slice(0, matchState.currentRound).reduce((sum, round) => sum + round.length, 0);
-            return `
-                <div class="flashcard-session-body">
-                    <div class="flashcard-question-label">Подбор</div>
-                    <div class="flashcard-question-subtext">Перетащите термин на правильное определение или выберите термин кликом, а затем нажмите на соответствующее определение.</div>
-                    <div class="matching-round-info">Раунд ${currentRoundNumber} из ${roundTotal} · Ошибок: ${matchState.errors} · Собрано: ${matchedCount}/${matchState.totalPairs}</div>
-                    <div class="matching-columns">
-                        <div class="matching-col">
-                            ${matchState.terms.map(cardIndex => {
-                                const card = folder.cards[cardIndex];
-                                const matched = matchState.matched.includes(cardIndex);
-                                const selected = matchState.selectedTerm === cardIndex;
-                                const dragging = matchState.draggedTerm === cardIndex;
-                                return `
-                                    <div class="matching-term ${selected ? 'selected' : ''} ${matched ? 'matched' : ''} ${dragging ? 'selected' : ''}"
-                                         draggable="${matched ? 'false' : 'true'}"
-                                         ondragstart="startFlashcardMatchDrag(${cardIndex})"
-                                         ondragend="endFlashcardMatchDrag()"
-                                         onclick="selectFlashcardMatchTerm(${cardIndex})">
-                                        ${escapeHtml(card.front)}
-                                    </div>
-                                `;
-                            }).join('')}
-                        </div>
-                        <div class="matching-col">
-                            ${matchState.defs.map(cardIndex => {
-                                const card = folder.cards[cardIndex];
-                                const matched = matchState.matched.includes(cardIndex);
-                                const hover = matchState.hoverDef === cardIndex;
-                                const wrong = matchState.wrongDef === cardIndex;
-                                return `
-                                    <div class="matching-def ${matched ? 'matched' : ''} ${hover ? 'selected' : ''} ${wrong ? 'wrong' : ''}"
-                                         ondragover="allowFlashcardMatchDrop(event, ${cardIndex})"
-                                         ondrop="dropFlashcardMatchTerm(event, ${cardIndex})"
-                                         onclick="selectFlashcardMatchDefinition(${cardIndex})">
-                                        ${escapeHtml(card.back)}
-                                    </div>
-                                `;
-                            }).join('')}
-                        </div>
-                    </div>
-                </div>
-            `;
-        }
-
-        function renderFlashcardBrowseBody(folder, study) {
-            const primarySide = study.browseSide === 'back' ? 'back' : 'front';
-            const secondarySide = primarySide === 'front' ? 'back' : 'front';
-            const primaryLabel = primarySide === 'front' ? 'Лицевая сторона' : 'Оборотная сторона';
-            const secondaryLabel = primarySide === 'front' ? 'Оборотная сторона' : 'Лицевая сторона';
-            return `
-                <div class="flashcard-session-body">
-                    <div class="flashcard-question-label">Порядок отображения</div>
-                    <div class="flashcard-question-subtext">Выберите, какая сторона будет показана первой, и помечайте сложные карточки звёздочкой.</div>
-                    <div class="flashcard-browse-side-toggle">
-                        <button class="flashcard-browse-side-btn ${primarySide === 'front' ? 'active' : ''}" onclick="setFlashcardBrowseSide('front')">Сначала лицевая</button>
-                        <button class="flashcard-browse-side-btn ${primarySide === 'back' ? 'active' : ''}" onclick="setFlashcardBrowseSide('back')">Сначала оборотная</button>
-                    </div>
-                    <div class="flashcard-list flashcard-browse-list">
-                        ${folder.cards.map((card, index) => `
-                            <div class="flashcard-row ${card.image ? '' : 'no-media'} ${card.attention ? 'attention' : ''}" data-card-index="${index}">
-                                ${card.image ? `
-                                    <div class="flashcard-row-media">
-                                        <img src="${card.image}" loading="lazy" decoding="async" alt="">
-                                    </div>
-                                ` : ''}
-                                <div class="flashcard-row-copy">
-                                    <div class="flashcard-side-label">${primaryLabel}</div>
-                                    <div class="flashcard-row-title">${escapeHtml(card[primarySide])}</div>
-                                    <div class="flashcard-side-label">${secondaryLabel}</div>
-                                    <div class="flashcard-row-desc">${escapeHtml(card[secondarySide])}</div>
-                                </div>
-                                <div class="flashcard-row-actions">
-                                    <button class="folder-mini-action ${card.attention ? 'active' : ''}" onclick="toggleFlashcardAttention(${index})" title="${card.attention ? 'Снять пометку сложной' : 'Пометить как сложную'}">
-                                        ${card.attention ? '★' : '☆'}
-                                    </button>
-                                </div>
-                            </div>
-                        `).join('')}
                     </div>
                 </div>
             `;
@@ -14408,9 +13802,13 @@
                 return renderFlashcardFolderView();
             }
 
+            // С v195 у папки один способ изучения — «Карточки»: «Заучивание»,
+            // «Письмо», «Тест», «Подбор», «Просмотр» и таймер ответа убраны по
+            // просьбе пользователя. Любое другое состояние — обратно в папку.
             const study = state.flashcardStudyState || getDefaultFlashcardStudyState();
-            if (!study.mode) {
+            if (study.mode !== 'flashcards') {
                 state.flashcardStudyState = getDefaultFlashcardStudyState();
+                state.view = 'card_folder';
                 return renderFlashcardFolderView();
             }
 
@@ -14418,77 +13816,41 @@
                 return renderShell(renderFlashcardModeComplete(folder, study), 'learning', 'compact-shell');
             }
 
-            if (study.mode === 'flashcards') {
-                if (!Array.isArray(study.order) || !study.order.length) {
-                    study.order = getFlashcardOrder(folder, study.shuffle, study.onlyHard);
-                    study.current = 0;
-                    study.currentCardIndex = study.order[0] ?? null;
-                }
-                const currentOrderIndex = study.order[study.current];
-                const card = folder.cards[currentOrderIndex];
-                if (!card) {
-                    state.view = 'card_folder';
-                    return renderFlashcardFolderView();
-                }
-                return renderShell(`
-                    ${renderFlashcardModeToolbar(folder, study)}
-                    <div class="flashcard-study-layout">
-                        <div class="flashcard-study-meta">
-                            <div class="flashcard-study-progress">${study.current + 1} / ${study.order.length}</div>
-                            <button class="practice-attention-btn ${card.attention ? 'active' : ''}" onclick="toggleCurrentFlashcardAttention()" title="Отметить карточку сложной (S)" aria-label="Сложная">${card.attention ? '★' : '☆'}<span class="fc-label"> Сложная</span></button>
-                            <button class="practice-attention-btn" onclick="showEditFlashcardModal(${currentOrderIndex})" title="Изменить карточку (E)" aria-label="Изменить">✎<span class="fc-label"> Изменить</span></button>
-                        </div>
-                        <!-- На карточке только её текст: подписи «Лицевая/Оборотная сторона» и подсказка «Нажмите…» убраны намеренно. -->
-                        <button class="flashcard-study-card ${study.flipped ? 'is-flipped' : ''}${isFlashcardAutoAdvancePending(study) ? ' is-auto-advancing' : ''}"${getFlashcardAutoAdvanceStyle(study)} onclick="flipFlashcard()">
-                            <div class="flashcard-study-text${getFlashcardTextLengthClass(study.flipped ? card.back : card.front)}">${escapeHtml(study.flipped ? card.back : card.front)}</div>
-                            ${card.image ? `<img class="flashcard-study-image" src="${card.image}" loading="lazy" decoding="async" alt="">` : ''}
-                        </button>
-                        <!-- Круглая «Дальше» по центру под словом, тянется в любое место (§js-flashcard-dot); видна только в книжной (§css-flashcards-portrait). -->
-                        ${renderFlashcardDot(study.current === study.order.length - 1 ? 'Завершить' : 'Дальше')}
-                        <!-- Переворот — тапом по карточке или кнопкой «Открыть» (первая в ряду: Открыть · Назад · Дальше; в «Только сложные» под «Назад» — «Суперсложные»). -->
-                        <div class="flashcard-study-buttons flashcard-nav-buttons">
-                            <button class="module-action-btn flashcard-flip-btn" onclick="flipFlashcard()">${study.flipped ? 'Скрыть' : 'Открыть'}</button>
-                            <button class="module-action-btn secondary flashcard-back-btn" onclick="stepFlashcard(-1)" ${study.current === 0 ? 'disabled' : ''}>Назад</button>
-                            <button class="profile-link-btn flashcard-next-btn" onclick="stepFlashcard(1)">${study.current === study.order.length - 1 ? 'Завершить' : 'Дальше'}</button>
-                            ${study.onlyHard ? `<button class="module-action-btn secondary flashcard-superhard-btn ${card.superHard ? 'active' : ''}" onclick="toggleCurrentFlashcardSuperHard()" title="Отметить карточку суперсложной (розовая — уже отмечена)">Суперсложные</button>` : ''}
-                        </div>
-                    </div>
-                `, 'learning', 'compact-shell flashcard-flip-shell');
+            if (!Array.isArray(study.order) || !study.order.length) {
+                study.order = getFlashcardOrder(folder, study.shuffle, study.onlyHard);
+                study.current = 0;
+                study.currentCardIndex = study.order[0] ?? null;
             }
-
-            const chips = [
-                study.timerEnabled && study.deadlineAt ? `<div class="flashcard-session-chip timer" id="flashcardTimerChip">${getCurrentFlashcardRemainingSeconds()} сек</div>` : '',
-                study.mode === 'browse' ? `<div class="flashcard-session-chip">Карточек ${folder.cards.length}</div>` : '',
-                study.mode === 'browse' ? `<div class="flashcard-session-chip">Сложных ${folder.cards.filter(card => card.attention).length}</div>` : '',
-                study.mode === 'learn' ? `<div class="flashcard-session-chip">Освоено ${study.stats.mastered}/${folder.cards.length}</div>` : '',
-                study.mode === 'write' ? `<div class="flashcard-session-chip">Осталось ${study.queue.length}</div>` : '',
-                study.mode === 'test' ? `<div class="flashcard-session-chip">${study.testIndex + 1}/${study.testQuestions.length}</div>` : '',
-                study.mode === 'match' ? `<div class="flashcard-session-chip">Раунды ${Math.min((study.matchState?.currentRound || 0) + 1, study.matchState?.rounds?.length || 1)}/${study.matchState?.rounds?.length || 1}</div>` : '',
-                study.mode !== 'browse' ? `<div class="flashcard-session-chip">Верно ${study.stats.correct}</div>` : '',
-                study.mode !== 'browse' ? `<div class="flashcard-session-chip">Ошибки ${study.stats.wrong}</div>` : ''
-            ].filter(Boolean).join('');
-
-            let body = '';
-            if (study.mode === 'browse') {
-                body = renderFlashcardBrowseBody(folder, study);
-            } else if (study.mode === 'learn' && study.prompt) {
-                body = renderFlashcardLearnBody(folder, study);
-            } else if (study.mode === 'write' && study.prompt) {
-                body = renderFlashcardWriteBody(folder, study);
-            } else if (study.mode === 'test' && study.prompt) {
-                body = renderFlashcardTestBody(folder, study);
-            } else if (study.mode === 'match') {
-                body = renderFlashcardMatchBody(folder, study);
+            const currentOrderIndex = study.order[study.current];
+            const card = folder.cards[currentOrderIndex];
+            if (!card) {
+                state.view = 'card_folder';
+                return renderFlashcardFolderView();
             }
-
             return renderShell(`
                 ${renderFlashcardModeToolbar(folder, study)}
                 <div class="flashcard-study-layout">
-                    ${renderFlashcardStudyHeader(study, chips)}
-                    ${body}
+                    <div class="flashcard-study-meta">
+                        <div class="flashcard-study-progress">${study.current + 1} / ${study.order.length}</div>
+                        <button class="practice-attention-btn ${card.attention ? 'active' : ''}" onclick="toggleCurrentFlashcardAttention()" title="Отметить карточку сложной (S)" aria-label="Сложная">${card.attention ? '★' : '☆'}<span class="fc-label"> Сложная</span></button>
+                        <button class="practice-attention-btn" onclick="showEditFlashcardModal(${currentOrderIndex})" title="Изменить карточку (E)" aria-label="Изменить">✎<span class="fc-label"> Изменить</span></button>
+                    </div>
+                    <!-- На карточке только её текст: подписи «Лицевая/Оборотная сторона» и подсказка «Нажмите…» убраны намеренно. -->
+                    <button class="flashcard-study-card ${study.flipped ? 'is-flipped' : ''}${isFlashcardAutoAdvancePending(study) ? ' is-auto-advancing' : ''}"${getFlashcardAutoAdvanceStyle(study)} onclick="flipFlashcard()">
+                        <div class="flashcard-study-text${getFlashcardTextLengthClass(study.flipped ? card.back : card.front)}">${escapeHtml(study.flipped ? card.back : card.front)}</div>
+                        ${card.image ? `<img class="flashcard-study-image" src="${card.image}" loading="lazy" decoding="async" alt="">` : ''}
+                    </button>
+                    <!-- Круглая «Дальше» по центру под словом, тянется в любое место (§js-flashcard-dot); видна только в книжной (§css-flashcards-portrait). -->
+                    ${renderFlashcardDot(study.current === study.order.length - 1 ? 'Завершить' : 'Дальше')}
+                    <!-- Переворот — тапом по карточке или кнопкой «Открыть» (первая в ряду: Открыть · Назад · Дальше; в «Только сложные» под «Назад» — «Суперсложные»). -->
+                    <div class="flashcard-study-buttons flashcard-nav-buttons">
+                        <button class="module-action-btn flashcard-flip-btn" onclick="flipFlashcard()">${study.flipped ? 'Скрыть' : 'Открыть'}</button>
+                        <button class="module-action-btn secondary flashcard-back-btn" onclick="stepFlashcard(-1)" ${study.current === 0 ? 'disabled' : ''}>Назад</button>
+                        <button class="profile-link-btn flashcard-next-btn" onclick="stepFlashcard(1)">${study.current === study.order.length - 1 ? 'Завершить' : 'Дальше'}</button>
+                        ${study.onlyHard ? `<button class="module-action-btn secondary flashcard-superhard-btn ${card.superHard ? 'active' : ''}" onclick="toggleCurrentFlashcardSuperHard()" title="Отметить карточку суперсложной (розовая — уже отмечена)">Суперсложные</button>` : ''}
                     </div>
                 </div>
-            `, 'learning', 'compact-shell');
+            `, 'learning', 'compact-shell flashcard-flip-shell');
         }
 
         // §js-stats-profile — статистика, профиль, список папок
@@ -20145,63 +19507,22 @@
             render();
         }
 
-        function setFlashcardBrowseSide(side) {
-            const study = state.flashcardStudyState;
-            if (state.view !== 'card_study' || !study || study.mode !== 'browse') return;
-            study.browseSide = side === 'back' ? 'back' : 'front';
-            render();
-        }
-
-        let flashcardTimerInterval = null;
-        let flashcardTimerLastSecond = null;
-
         function getFlashcardModeMeta(mode) {
             const meta = {
                 flashcards: {
                     title: 'Карточки',
                     subtitle: 'Классический режим переворота карточек.',
                     kicker: 'Классический режим'
-                },
-                browse: {
-                    title: 'Просмотр карточек',
-                    subtitle: 'Просматривайте весь набор списком, выбирайте первую сторону и отмечайте сложные карточки.',
-                    kicker: 'Все карточки'
-                },
-                learn: {
-                    title: 'Заучивание',
-                    subtitle: 'Адаптивное обучение с ростом сложности и повтором слабых карточек.',
-                    kicker: 'Адаптивно'
-                },
-                write: {
-                    title: 'Письмо',
-                    subtitle: 'Активное вспоминание через самостоятельный ввод термина.',
-                    kicker: 'Вспоминание'
-                },
-                test: {
-                    title: 'Тест',
-                    subtitle: 'Смешанный экзамен по карточкам с итоговым результатом.',
-                    kicker: 'Проверка'
-                },
-                match: {
-                    title: 'Подбор',
-                    subtitle: 'Подберите пары термин-определение как можно быстрее.',
-                    kicker: 'На скорость'
                 }
             };
             return meta[mode] || meta.flashcards;
-        }
-
-        function getConfiguredFlashcardAnswerSeconds() {
-            const raw = parseInt(state.flashcardSessionConfig?.answerSeconds, 10);
-            if (!Number.isFinite(raw)) return 20;
-            return Math.min(300, Math.max(5, raw));
         }
 
         function getFlashcardOrder(folder, shuffle, onlyHard) {
             let order = folder.cards.map((_, index) => index);
             // Без перемешивания карточки идут так же, как в списке «Карточки в папке»:
             // после «W» — сначала последние добавленные («Изучать», «1», «Только
-            // сложные», «Просмотр», «Письмо»).
+            // сложные»).
             if (cardSortReversed) order.reverse();
             if (onlyHard === 'super') order = order.filter(index => folder.cards[index] && folder.cards[index].superHard);
             else if (onlyHard) order = order.filter(index => folder.cards[index] && folder.cards[index].attention);
@@ -20209,163 +19530,13 @@
             return order;
         }
 
-        function ensureFlashcardPerformance(study, cardIndex) {
-            if (!study.cardPerformance[cardIndex]) {
-                study.cardPerformance[cardIndex] = {
-                    stage: 0,
-                    correct: 0,
-                    wrong: 0
-                };
-            }
-            return study.cardPerformance[cardIndex];
-        }
-
-        function updateFlashcardMasteredCount(study) {
-            study.stats.mastered = Object.values(study.cardPerformance).filter(item => item.stage >= 3).length;
-        }
-
-        function normalizeFlashcardAnswer(value) {
-            return String(value || '')
-                .toLowerCase()
-                .replace(/ё/g, 'е')
-                .replace(/[«»"“”„]/g, '')
-                .replace(/\s+/g, ' ')
-                .trim();
-        }
-
-        function getFlashcardDistractorIndexes(folder, cardIndex, count) {
-            const pool = folder.cards
-                .map((_, index) => index)
-                .filter(index => index !== cardIndex);
-            const shuffled = pool.length > 1 ? shuffleArray(pool) : pool;
-            return shuffled.slice(0, count);
-        }
-
-        function createFlashcardMultipleChoicePrompt(folder, cardIndex, label) {
-            const card = folder.cards[cardIndex];
-            const optionIndexes = [cardIndex, ...getFlashcardDistractorIndexes(folder, cardIndex, 3)];
-            const options = shuffleArray(optionIndexes).map((index) => ({
-                value: folder.cards[index].front,
-                correct: index === cardIndex
-            }));
-            return {
-                kind: 'multiple',
-                label: label || 'Выбор ответа',
-                promptText: card.back,
-                cardIndex,
-                options
-            };
-        }
-
-        function createFlashcardBooleanPrompt(folder, cardIndex, label) {
-            const card = folder.cards[cardIndex];
-            const makeTrue = Math.random() > 0.5 || folder.cards.length < 2;
-            let shownBack = card.back;
-            if (!makeTrue) {
-                const distractorIndexes = getFlashcardDistractorIndexes(folder, cardIndex, 1);
-                shownBack = folder.cards[distractorIndexes[0]].back;
-            }
-            return {
-                kind: 'boolean',
-                label: label || 'Верно / неверно',
-                promptText: card.front,
-                statementText: shownBack,
-                cardIndex,
-                isTrue: shownBack === card.back
-            };
-        }
-
-        function createFlashcardWritePrompt(folder, cardIndex, label) {
-            const card = folder.cards[cardIndex];
-            return {
-                kind: 'write',
-                label: label || 'Письменный ответ',
-                promptText: card.back,
-                expectedAnswer: card.front,
-                cardIndex
-            };
-        }
-
         function completeFlashcardStudy(mode, total, correct) {
             const study = state.flashcardStudyState;
             study.completed = true;
-            study.deadlineAt = 0;
             study.stats.finishedAt = Date.now();
-            clearFlashcardTimer();
             if (typeof total === 'number' && typeof correct === 'number') {
                 recordStudyStats(mode, total, correct);
             }
-        }
-
-        function getCurrentFlashcardRemainingSeconds() {
-            const study = state.flashcardStudyState;
-            if (!study.timerEnabled || !study.deadlineAt) return 0;
-            return Math.max(0, Math.ceil((study.deadlineAt - Date.now()) / 1000));
-        }
-
-        function clearFlashcardTimer() {
-            if (flashcardTimerInterval !== null) {
-                clearTimeout(flashcardTimerInterval);
-                flashcardTimerInterval = null;
-            }
-            flashcardTimerLastSecond = null;
-        }
-
-        function armFlashcardTimer() {
-            const study = state.flashcardStudyState;
-            if (state.view !== 'card_study' || !study.timerEnabled || study.completed || study.mode === 'flashcards' || study.mode === 'browse') {
-                study.deadlineAt = 0;
-                clearFlashcardTimer();
-                return;
-            }
-            study.deadlineAt = Date.now() + (study.answerSeconds * 1000);
-            flashcardTimerLastSecond = null;
-            syncFlashcardTimer();
-        }
-
-        function syncFlashcardTimer() {
-            const study = state.flashcardStudyState;
-            const needsTimer = state.view === 'card_study' && study && study.timerEnabled && !study.completed && study.deadlineAt;
-            // Пока вкладка скрыта, будить процессор незачем: при возврате таймер
-            // пересчитается от абсолютного deadlineAt, поэтому время не «уплывёт».
-            if (!needsTimer || document.hidden) {
-                clearFlashcardTimer();
-                return;
-            }
-            if (flashcardTimerInterval !== null) return;
-
-            const tick = () => {
-                if (state.view !== 'card_study' || document.hidden) {
-                    clearFlashcardTimer();
-                    return;
-                }
-                const seconds = getCurrentFlashcardRemainingSeconds();
-                if (seconds <= 0) {
-                    clearFlashcardTimer();
-                    handleFlashcardTimeout();
-                    return;
-                }
-                if (seconds !== flashcardTimerLastSecond) {
-                    flashcardTimerLastSecond = seconds;
-                    // Точечно обновляем только текст счётчика. Полный render() здесь
-                    // перестраивал бы весь DOM каждую секунду — самый дорогой по
-                    // батарее сценарий во всём приложении.
-                    const chip = document.getElementById('flashcardTimerChip');
-                    if (chip) {
-                        chip.textContent = seconds + ' сек';
-                    } else {
-                        render();
-                    }
-                }
-                // Просыпаемся ровно на границе следующей секунды: одно пробуждение
-                // в секунду вместо четырёх у прежнего опроса каждые 250 мс.
-                const msToNextSecond = study.deadlineAt - Date.now() - (seconds - 1) * 1000;
-                flashcardTimerInterval = setTimeout(tick, Math.max(50, Math.min(1000, msToNextSecond)));
-            };
-
-            const initialSeconds = getCurrentFlashcardRemainingSeconds();
-            const initialDelay = study.deadlineAt - Date.now() - (initialSeconds - 1) * 1000;
-            flashcardTimerInterval = setTimeout(tick, Math.max(50, Math.min(1000, initialDelay)));
         }
 
         function getFlashcardSessionTimeText(study) {
@@ -20376,234 +19547,6 @@
             return minutes ? `${minutes} мин ${seconds} сек` : `${seconds} сек`;
         }
 
-        function focusFlashcardStudyInput() {
-            setTimeout(() => {
-                if (state.view !== 'card_study') return;
-                const field = document.getElementById('flashcardStudyInput');
-                if (!field) return;
-                field.focus();
-                if (typeof field.setSelectionRange === 'function') {
-                    const end = field.value.length;
-                    field.setSelectionRange(end, end);
-                }
-            }, 0);
-        }
-
-        function prepareLearnPrompt(study, folder) {
-            if (!study.queue.length) {
-                completeFlashcardStudy('flashcard_learn', study.stats.answered, study.stats.correct);
-                render();
-                return;
-            }
-            const cardIndex = study.queue[0];
-            const performance = ensureFlashcardPerformance(study, cardIndex);
-            let prompt;
-            if (performance.stage <= 0) {
-                prompt = createFlashcardMultipleChoicePrompt(folder, cardIndex, 'Выбор ответа');
-            } else if (performance.stage === 1) {
-                prompt = createFlashcardBooleanPrompt(folder, cardIndex, 'Верно / неверно');
-            } else {
-                prompt = createFlashcardWritePrompt(folder, cardIndex, 'Письменный ответ');
-            }
-            study.currentCardIndex = cardIndex;
-            study.prompt = prompt;
-            study.answered = false;
-            study.isCorrect = null;
-            study.feedback = '';
-            study.inputValue = '';
-            armFlashcardTimer();
-            render();
-            if (prompt.kind === 'write') focusFlashcardStudyInput();
-        }
-
-        function advanceLearnPrompt(correct, timedOut) {
-            const folder = getCurrentFlashcardFolder();
-            const study = state.flashcardStudyState;
-            const current = study.queue.shift();
-            const performance = ensureFlashcardPerformance(study, current);
-            study.stats.answered += 1;
-            if (correct) {
-                study.stats.correct += 1;
-                performance.correct += 1;
-                performance.stage = Math.min(3, performance.stage + 1);
-            } else {
-                study.stats.wrong += 1;
-                performance.wrong += 1;
-                performance.stage = Math.max(0, performance.stage - 1);
-                const insertIndex = Math.min(1, study.queue.length);
-                study.queue.splice(insertIndex, 0, current);
-            }
-            updateFlashcardMasteredCount(study);
-            study.answered = true;
-            study.isCorrect = correct;
-            const card = folder.cards[current];
-            study.feedback = correct
-                ? 'Верно. Двигаемся дальше.'
-                : (timedOut ? `Время вышло. Правильный ответ: ${card.front}` : `Правильный ответ: ${card.front}`);
-            study.deadlineAt = 0;
-            clearFlashcardTimer();
-            render();
-            setTimeout(() => {
-                if (state.view !== 'card_study' || state.flashcardStudyState.mode !== 'learn') return;
-                prepareLearnPrompt(study, folder);
-            }, correct ? 550 : 900);
-        }
-
-        function prepareWritePrompt(study, folder) {
-            if (!study.queue.length) {
-                completeFlashcardStudy('flashcard_write', study.stats.answered, study.stats.correct);
-                render();
-                return;
-            }
-            const cardIndex = study.queue[0];
-            study.currentCardIndex = cardIndex;
-            study.prompt = createFlashcardWritePrompt(folder, cardIndex, 'Письмо');
-            study.answered = false;
-            study.isCorrect = null;
-            study.feedback = '';
-            study.inputValue = '';
-            armFlashcardTimer();
-            render();
-            focusFlashcardStudyInput();
-        }
-
-        function advanceWritePrompt(correct, timedOut) {
-            const folder = getCurrentFlashcardFolder();
-            const study = state.flashcardStudyState;
-            const current = study.queue.shift();
-            const card = folder.cards[current];
-            study.stats.answered += 1;
-            if (correct) {
-                study.stats.correct += 1;
-            } else {
-                study.stats.wrong += 1;
-                study.queue.push(current);
-            }
-            study.answered = true;
-            study.isCorrect = correct;
-            study.feedback = correct
-                ? 'Отлично. Карточка засчитана.'
-                : (timedOut ? `Время вышло. Правильный ответ: ${card.front}` : `Неверно. Правильный ответ: ${card.front}`);
-            study.deadlineAt = 0;
-            clearFlashcardTimer();
-            render();
-            setTimeout(() => {
-                if (state.view !== 'card_study' || state.flashcardStudyState.mode !== 'write') return;
-                prepareWritePrompt(study, folder);
-            }, correct ? 500 : 900);
-        }
-
-        function buildFlashcardTestQuestions(folder) {
-            const order = getFlashcardOrder(folder, true);
-            const types = ['multiple', 'boolean', 'write'];
-            return order.map((cardIndex, idx) => {
-                const type = types[idx % types.length];
-                if (type === 'multiple') return createFlashcardMultipleChoicePrompt(folder, cardIndex, 'Тест · Выбор ответа');
-                if (type === 'boolean') return createFlashcardBooleanPrompt(folder, cardIndex, 'Тест · Верно / неверно');
-                return createFlashcardWritePrompt(folder, cardIndex, 'Тест · Письменный ответ');
-            });
-        }
-
-        function prepareTestPrompt(study) {
-            if (study.testIndex >= study.testQuestions.length) {
-                completeFlashcardStudy('flashcard_test', study.stats.answered, study.stats.correct);
-                render();
-                return;
-            }
-            study.prompt = study.testQuestions[study.testIndex];
-            study.currentCardIndex = study.prompt.cardIndex;
-            study.answered = false;
-            study.isCorrect = null;
-            study.feedback = '';
-            study.inputValue = '';
-            armFlashcardTimer();
-            render();
-            if (study.prompt.kind === 'write') focusFlashcardStudyInput();
-        }
-
-        function advanceTestPrompt(correct, timedOut) {
-            const study = state.flashcardStudyState;
-            const folder = getCurrentFlashcardFolder();
-            const card = folder.cards[study.prompt.cardIndex];
-            study.stats.answered += 1;
-            if (correct) study.stats.correct += 1;
-            else study.stats.wrong += 1;
-            study.answered = true;
-            study.isCorrect = correct;
-            study.feedback = correct
-                ? 'Верно.'
-                : (timedOut ? `Время вышло. Правильный ответ: ${card.front}` : `Правильный ответ: ${card.front}`);
-            study.deadlineAt = 0;
-            clearFlashcardTimer();
-            render();
-            setTimeout(() => {
-                if (state.view !== 'card_study' || state.flashcardStudyState.mode !== 'test') return;
-                study.testIndex += 1;
-                prepareTestPrompt(study);
-            }, correct ? 500 : 850);
-        }
-
-        function createFlashcardMatchRounds(folder) {
-            const indices = getFlashcardOrder(folder, true);
-            const chunkSize = indices.length >= 8 ? 4 : Math.max(4, Math.min(6, indices.length));
-            const rounds = [];
-            for (let i = 0; i < indices.length; i += chunkSize) {
-                const chunk = indices.slice(i, i + chunkSize);
-                if (chunk.length >= 4) rounds.push(chunk);
-            }
-            if (!rounds.length && indices.length >= 2) rounds.push(indices);
-            return rounds;
-        }
-
-        function prepareFlashcardMatchRound(study, folder) {
-            const matchState = study.matchState;
-            if (matchState.currentRound >= matchState.rounds.length) {
-                completeFlashcardStudy('flashcard_match', matchState.totalPairs, Math.max(0, matchState.totalPairs - matchState.errors));
-                render();
-                return;
-            }
-            const roundCardIndexes = matchState.rounds[matchState.currentRound];
-            matchState.terms = shuffleArray(roundCardIndexes);
-            matchState.defs = shuffleArray(roundCardIndexes);
-            matchState.matched = [];
-            matchState.selectedTerm = null;
-            matchState.draggedTerm = null;
-            matchState.hoverDef = null;
-            matchState.wrongDef = null;
-            matchState.roundStartedAt = Date.now();
-            study.prompt = null;
-            study.answered = false;
-            study.isCorrect = null;
-            study.feedback = '';
-            study.currentCardIndex = null;
-            armFlashcardTimer();
-            render();
-        }
-
-        function startFlashcardMatchSession(study, folder) {
-            const rounds = createFlashcardMatchRounds(folder);
-            if (!rounds.length) {
-                alert('Для режима «Подбор» нужно минимум 2 карточки, лучше 4.');
-                return false;
-            }
-            study.matchState = {
-                rounds,
-                currentRound: 0,
-                totalPairs: rounds.reduce((sum, round) => sum + round.length, 0),
-                errors: 0,
-                terms: [],
-                defs: [],
-                matched: [],
-                selectedTerm: null,
-                draggedTerm: null,
-                hoverDef: null,
-                wrongDef: null,
-                roundStartedAt: Date.now()
-            };
-            prepareFlashcardMatchRound(study, folder);
-            return true;
-        }
-
         function startFlashcardMode(mode, shuffle, onlyHard) {
             resetFlashcardSelectionState();
             const folder = getCurrentFlashcardFolder();
@@ -20611,8 +19554,6 @@
             const study = getDefaultFlashcardStudyState();
             study.mode = mode;
             study.shuffle = Boolean(shuffle);
-            study.timerEnabled = mode !== 'flashcards' && mode !== 'browse' && Boolean(state.flashcardSessionConfig.timerEnabled);
-            study.answerSeconds = getConfiguredFlashcardAnswerSeconds();
             study.stats.startedAt = Date.now();
 
             if (mode === 'flashcards') {
@@ -20638,49 +19579,6 @@
                 render();
                 return;
             }
-
-            if (mode === 'browse') {
-                study.order = getFlashcardOrder(folder, false);
-                state.flashcardStudyState = study;
-                state.view = 'card_study';
-                render();
-                return;
-            }
-
-            if (mode === 'learn') {
-                study.queue = getFlashcardOrder(folder, true);
-                state.flashcardStudyState = study;
-                state.view = 'card_study';
-                prepareLearnPrompt(study, folder);
-                return;
-            }
-
-            if (mode === 'write') {
-                study.queue = getFlashcardOrder(folder, shuffle);
-                state.flashcardStudyState = study;
-                state.view = 'card_study';
-                prepareWritePrompt(study, folder);
-                return;
-            }
-
-            if (mode === 'test') {
-                study.testQuestions = buildFlashcardTestQuestions(folder);
-                state.flashcardStudyState = study;
-                state.view = 'card_study';
-                prepareTestPrompt(study);
-                return;
-            }
-
-            if (mode === 'match') {
-                state.flashcardStudyState = study;
-                state.view = 'card_study';
-                if (!startFlashcardMatchSession(study, folder)) {
-                    state.view = 'card_folder';
-                    state.flashcardStudyState = getDefaultFlashcardStudyState();
-                    render();
-                }
-                return;
-            }
         }
 
         function startFlashcardStudy(shuffle, onlyHard) {
@@ -20704,20 +19602,6 @@
             const index = study.order[study.current];
             if (index === undefined) return;
             toggleFlashcardAttention(index);
-        }
-
-        function setFlashcardTimerEnabled(enabled) {
-            state.flashcardSessionConfig.timerEnabled = Boolean(enabled);
-            render();
-        }
-
-        function setFlashcardAnswerSeconds(value) {
-            const nextValue = Math.min(300, Math.max(5, parseInt(value, 10) || 20));
-            state.flashcardSessionConfig.answerSeconds = nextValue;
-            const input = document.getElementById('flashcardAnswerSeconds');
-            if (input && String(input.value) !== String(nextValue)) {
-                input.value = nextValue;
-            }
         }
 
         function flipFlashcard() {
@@ -20925,173 +19809,6 @@
             study.flipped = false;
             rememberFlashcardStudyPosition();
             render();
-        }
-
-        function submitFlashcardLearnChoice(optionIndex) {
-            const study = state.flashcardStudyState;
-            if (state.view !== 'card_study' || study.mode !== 'learn' || study.answered) return;
-            const option = study.prompt.options[optionIndex];
-            if (!option) return;
-            advanceLearnPrompt(Boolean(option.correct), false);
-        }
-
-        function submitFlashcardLearnBoolean(answer) {
-            const study = state.flashcardStudyState;
-            if (state.view !== 'card_study' || study.mode !== 'learn' || study.answered) return;
-            advanceLearnPrompt(Boolean(answer) === Boolean(study.prompt.isTrue), false);
-        }
-
-        function submitFlashcardLearnWrite() {
-            const study = state.flashcardStudyState;
-            if (state.view !== 'card_study' || study.mode !== 'learn' || study.answered) return;
-            const expected = normalizeFlashcardAnswer(study.prompt.expectedAnswer);
-            const actual = normalizeFlashcardAnswer(study.inputValue);
-            advanceLearnPrompt(actual === expected, false);
-        }
-
-        function updateFlashcardInputValue(value) {
-            state.flashcardStudyState.inputValue = value;
-        }
-
-        function submitFlashcardWriteAnswer() {
-            const study = state.flashcardStudyState;
-            if (state.view !== 'card_study' || study.mode !== 'write' || study.answered) return;
-            const expected = normalizeFlashcardAnswer(study.prompt.expectedAnswer);
-            const actual = normalizeFlashcardAnswer(study.inputValue);
-            advanceWritePrompt(actual === expected, false);
-        }
-
-        function submitFlashcardTestChoice(optionIndex) {
-            const study = state.flashcardStudyState;
-            if (state.view !== 'card_study' || study.mode !== 'test' || study.answered) return;
-            const option = study.prompt.options[optionIndex];
-            if (!option) return;
-            advanceTestPrompt(Boolean(option.correct), false);
-        }
-
-        function submitFlashcardTestBoolean(answer) {
-            const study = state.flashcardStudyState;
-            if (state.view !== 'card_study' || study.mode !== 'test' || study.answered) return;
-            advanceTestPrompt(Boolean(answer) === Boolean(study.prompt.isTrue), false);
-        }
-
-        function submitFlashcardTestWrite() {
-            const study = state.flashcardStudyState;
-            if (state.view !== 'card_study' || study.mode !== 'test' || study.answered) return;
-            const expected = normalizeFlashcardAnswer(study.prompt.expectedAnswer);
-            const actual = normalizeFlashcardAnswer(study.inputValue);
-            advanceTestPrompt(actual === expected, false);
-        }
-
-        function startFlashcardMatchDrag(cardIndex) {
-            const study = state.flashcardStudyState;
-            const matchState = study.matchState;
-            if (state.view !== 'card_study' || study.mode !== 'match' || !matchState) return;
-            if (matchState.matched.includes(cardIndex)) return;
-            matchState.draggedTerm = cardIndex;
-        }
-
-        function endFlashcardMatchDrag() {
-            const matchState = state.flashcardStudyState.matchState;
-            if (!matchState) return;
-            matchState.draggedTerm = null;
-            matchState.hoverDef = null;
-            render();
-        }
-
-        function allowFlashcardMatchDrop(event, cardIndex) {
-            event.preventDefault();
-            const matchState = state.flashcardStudyState.matchState;
-            if (!matchState || matchState.matched.includes(cardIndex)) return;
-            matchState.hoverDef = cardIndex;
-        }
-
-        function dropFlashcardMatchTerm(event, cardIndex) {
-            event.preventDefault();
-            const matchState = state.flashcardStudyState.matchState;
-            if (!matchState) return;
-            const dragged = matchState.draggedTerm;
-            matchState.draggedTerm = null;
-            matchState.hoverDef = null;
-            if (dragged === null || dragged === undefined) return;
-            resolveFlashcardMatchAttempt(dragged, cardIndex);
-        }
-
-        function selectFlashcardMatchTerm(cardIndex) {
-            const study = state.flashcardStudyState;
-            const matchState = study.matchState;
-            if (state.view !== 'card_study' || study.mode !== 'match' || !matchState) return;
-            if (matchState.matched.includes(cardIndex)) return;
-            matchState.selectedTerm = cardIndex;
-            render();
-        }
-
-        function selectFlashcardMatchDefinition(cardIndex) {
-            const study = state.flashcardStudyState;
-            const matchState = study.matchState;
-            if (state.view !== 'card_study' || study.mode !== 'match' || !matchState) return;
-            const activeTerm = matchState.selectedTerm ?? matchState.draggedTerm;
-            if (activeTerm === null || activeTerm === undefined) return;
-            resolveFlashcardMatchAttempt(activeTerm, cardIndex);
-        }
-
-        function resolveFlashcardMatchAttempt(termCardIndex, targetCardIndex) {
-            const study = state.flashcardStudyState;
-            const matchState = study.matchState;
-            if (!matchState || matchState.matched.includes(targetCardIndex)) return;
-            if (termCardIndex === targetCardIndex) {
-                matchState.matched.push(targetCardIndex);
-                matchState.selectedTerm = null;
-                matchState.draggedTerm = null;
-                matchState.hoverDef = null;
-                if (matchState.matched.length === matchState.terms.length) {
-                    matchState.currentRound += 1;
-                    study.stats.correct += matchState.matched.length;
-                    prepareFlashcardMatchRound(study, getCurrentFlashcardFolder());
-                    return;
-                }
-                render();
-                return;
-            }
-            matchState.selectedTerm = null;
-            matchState.draggedTerm = null;
-            matchState.hoverDef = null;
-            matchState.wrongDef = targetCardIndex;
-            matchState.errors += 1;
-            study.stats.wrong += 1;
-            render();
-            setTimeout(() => {
-                if (state.view !== 'card_study' || state.flashcardStudyState.mode !== 'match') return;
-                state.flashcardStudyState.matchState.wrongDef = null;
-                render();
-            }, 500);
-        }
-
-        function handleFlashcardTimeout() {
-            if (state.view !== 'card_study') return;
-            const study = state.flashcardStudyState;
-            if (!study.timerEnabled || study.completed) return;
-            if (study.mode === 'learn') {
-                advanceLearnPrompt(false, true);
-                return;
-            }
-            if (study.mode === 'write') {
-                advanceWritePrompt(false, true);
-                return;
-            }
-            if (study.mode === 'test') {
-                advanceTestPrompt(false, true);
-                return;
-            }
-            if (study.mode === 'match') {
-                const matchState = study.matchState;
-                if (!matchState) return;
-                const remaining = matchState.terms.filter(cardIndex => !matchState.matched.includes(cardIndex)).length;
-                matchState.errors += remaining;
-                study.stats.wrong += remaining;
-                matchState.currentRound += 1;
-                prepareFlashcardMatchRound(study, getCurrentFlashcardFolder());
-            }
         }
 
         // §js-text-nav — навигация по текстам
@@ -24244,8 +22961,7 @@
             }
             // Экран папки флеш-карточек: «1» — то же, что кнопка «Изучать». Кнопка
             // неактивна, пока в папке нет карточек, — клавиша тогда тоже молчит.
-            // Поле «Срок ответа» сюда не доходит: из полей ввода диспетчер
-            // выходит раньше, и цифра печатается в поле, как обычно.
+            // Из полей ввода (поиск по карточкам) диспетчер выходит раньше.
             if (state.view === 'card_folder' && e.key === '1' &&
                 !e.metaKey && !e.ctrlKey && !e.altKey && !e.repeat &&
                 !document.querySelector('.modal.show')) {

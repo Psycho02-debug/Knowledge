@@ -1,7 +1,7 @@
 # Состояние и данные
 
 > **Когда читать:** правка `state`, полей материала, ключей `localStorage`, индексов слов, записи на диск и запуска.  
-> **Версия:** v194 (2026-12-02). Место в коде — метка `§…` или имя функции (`grep -n "§css-…\|function имя(" index.html`).  
+> **Версия:** v195 (2026-12-02). Место в коде — метка `§…` или имя функции (`grep -n "§css-…\|function имя(" index.html`).  
 > **Связано:** [rendering.md](rendering.md) — кто читает данные при отрисовке, [practice.md](practice.md), [audio.md](audio.md) — пометка звука · наверх: [CLAUDE.md](../CLAUDE.md), [ARCHITECTURE.md](../ARCHITECTURE.md)
 
 ## Состояние
@@ -57,7 +57,7 @@
 |---|---|
 | `folders`, `flashcardFolders`, `courseFolders` | Все данные пользователя (ниже, «Данные и хранение») |
 | `profile` | Профиль |
-| `flashcardSessionConfig`, `flashcardStudyState`, `courseStudyState` | Сеансы изучения; на диск не пишутся |
+| `flashcardStudyState`, `courseStudyState` | Сеансы изучения; на диск не пишутся (`flashcardSessionConfig` с таймером ответа убран в v195) |
 | `practiceTextScale`, `practiceSizeControlOpen` | Размер текста (0.5–1.5) и открыт ли ползунок «Aa» |
 | `flashcardAutoReveal` | `{ enabled, seconds }` — «⏱ Автооткрытие» в режиме «Карточки» (v182); читается при запуске, пишется сразу |
 | `flashcardDoubleTap` | `true`/`false` — «2× Двойной тап» в режиме «Карточки» (v188); читается при запуске, пишется сразу |
@@ -91,7 +91,6 @@
 | `lastSavedData`, `hasPendingSaveData`, `saveDataTimer`, `saveDataIdleId`, `pendingStatsPayload`… | Отложенная запись |
 | `gameSetupType`, `gameSelectedTerms`, `transferSelectedTerms`, `transferSearchQuery` | Окна запуска игр и переноса в модуль |
 | `hardPressTimer`, `hardPressHandled` | Долгое нажатие на слово |
-| `flashcardTimerInterval`, `flashcardTimerLastSecond` | Таймер ответа на карточку. Несмотря на имя — `setTimeout`, а не `setInterval` |
 | `cmdShiftArmed`, `cmdShiftHoldTimer` | Сочетание Cmd+Shift в окне материала |
 | `authUser`, `sharedToken`, `serverVersion` | Остатки серверной версии; ни на что не влияют |
 

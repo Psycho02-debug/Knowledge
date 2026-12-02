@@ -1,7 +1,7 @@
 # Карта экранов
 
 > **Когда читать:** первым делом при любой просьбе про то, что пользователь видит. Одна строка — один экран: как его называет пользователь, что это в коде, какая функция рисует, где стили, как открыть для проверки и где подробности.  
-> **Версия:** v192 (2026-12-02).  
+> **Версия:** v195 (2026-12-02).  
 > **Связано:** [design.md](design.md) — общий облик и образцы экранов, [requests.md](requests.md) — что делать с типичными просьбами · наверх: [CLAUDE.md](../CLAUDE.md)
 
 ## Как пользоваться
@@ -64,11 +64,6 @@
 | «папка карточек», «список карточек» | `view = 'card_folder'` | `renderFlashcardFolderView` | `§css-flashcards` | `card-folder` | [flashcards.md](flashcards.md), «Папка» |
 | «карточки», «изучение карточек», «переворот», «автооткрытие», «двойной тап» | `mode = 'flashcards'` | `renderFlashcardStudyView` | `§css-flashcards-study`, в книжной `§css-flashcards-portrait`, на боку `§css-flashcards-landscape` | `cards` | [flashcards.md](flashcards.md), «Режим «Карточки»» |
 | «только сложные», «суперсложные» | то же, `onlyHard = true / 'super'` | то же | то же | `cards-hard`, `cards-super` | там же |
-| «просмотр» | `mode = 'browse'` | `renderFlashcardBrowseBody` | `§css-flashcards-study` | `cards-browse` | [flashcards.md](flashcards.md), «Другие режимы» |
-| «заучивание» | `mode = 'learn'` | `renderFlashcardLearnBody` | то же | `cards-learn` | там же |
-| «письмо» | `mode = 'write'` | `renderFlashcardWriteBody` | то же | `cards-write` | там же |
-| «тест» (по карточкам) | `mode = 'test'` | `renderFlashcardTestBody` | то же | `cards-test` | там же |
-| «подбор» | `mode = 'match'` | `renderFlashcardMatchBody` | `§css-matching` | `cards-match` | там же |
 | экран «завершено» | `study.completed` | `renderFlashcardModeComplete` | `§css-flashcards-study` | `cards` → пролистать до конца | там же |
 
 ## Курсы
