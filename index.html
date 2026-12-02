@@ -5768,6 +5768,12 @@
             color: var(--text-secondary);
         }
 
+        .flashcard-front-timer-note {
+            font-size: 13px;
+            color: var(--text-secondary);
+            text-align: center;
+        }
+
         .flashcard-restart-btn.flashcard-front-timer-btn.is-open {
             border-color: var(--accent-primary);
         }
@@ -8829,13 +8835,21 @@
             return Math.max(1, Math.min(5, number));
         }
 
+        // Оборот (v198): от 1 до 10 с, по умолчанию 3.
+        function normalizeFlashcardBackTimerSeconds(value) {
+            const number = Math.round(Number(value));
+            if (!Number.isFinite(number)) return 3;
+            return Math.max(1, Math.min(10, number));
+        }
+
         function loadFlashcardFrontTimer() {
             try {
                 const saved = JSON.parse(localStorage.getItem('flashcardFrontTimer') || 'null');
                 if (saved && typeof saved === 'object') {
                     state.flashcardFrontTimer = {
                         enabled: Boolean(saved.enabled),
-                        seconds: normalizeFlashcardFrontTimerSeconds(saved.seconds)
+                        seconds: normalizeFlashcardFrontTimerSeconds(saved.seconds),
+                        backSeconds: normalizeFlashcardBackTimerSeconds(saved.backSeconds)
                     };
                 }
             } catch (e) {}
@@ -10433,7 +10447,7 @@
             // «⏳ Таймер лицевой стороны» в режиме «Карточки» (v196): лицевая
             // сторона видна seconds секунд (1–5), потом карточка сама
             // переворачивается. localStorage 'flashcardFrontTimer'.
-            flashcardFrontTimer: { enabled: false, seconds: 3 },
+            flashcardFrontTimer: { enabled: false, seconds: 3, backSeconds: 3 },
             // Панель «⏳» открыта — состояние экрана, на диск не пишется.
             flashcardFrontTimerOpen: false,
             flashcardStudyState: getDefaultFlashcardStudyState(),
@@ -19984,26 +19998,30 @@
             render();
         }
 
-        // §js-flashcard-front-timer — «⏳ Таймер лицевой стороны» (v196)
-        // Включён — у каждой закрытой карточки лицевая сторона видна заданные
-        // 1–5 секунд, потом карточка сама переворачивается (полоска внизу
-        // карточки убывает до переворота). Дальше листает пользователь: «Дальше»
-        // на уже открытой карточке сразу ведёт к следующей, и с «⏱ Авто», и с
-        // «2×». Таймер заводит отрисовка экрана (syncFlashcardFrontTimer): так он
-        // сам перезапускается на новой карточке, после «Скрыть», «Назад»,
-        // «Начать заново», и гаснет, когда карточка открыта. Один setTimeout
-        // только пока видна лицевая сторона; пока открыта панель «⏳» — стоит,
-        // чтобы карточка не переворачивалась под пальцем.
+        // §js-flashcard-front-timer — «⏳ Таймер карточек» (v196, оборот — v198)
+        // Включён — карточки листаются сами: лицевая сторона видна заданные
+        // 1–5 секунд, потом карточка переворачивается; оборот виден свои 1–10
+        // секунд, потом — следующая карточка, и так до финиша (полоска внизу
+        // карточки убывает до каждого шага). Выключатель в панели «⏳» гасит
+        // таймер в любой момент. «Дальше», «Назад», тап по карточке, «Начать
+        // заново» работают как обычно, таймер просто продолжает с новой стороны
+        // или карточки. Таймер заводит отрисовка экрана (syncFlashcardFrontTimer):
+        // так он сам перезапускается после любого действия и гаснет на финише.
+        // Один setTimeout только на время показа стороны; пока открыта панель
+        // «⏳» — стоит, чтобы карточка не менялась под пальцем. Пока ждёт
+        // «⏱ Автооткрытие», свой таймер не заводится — листает «Авто».
         let flashcardFrontTimerId = null;
         let flashcardFrontTimerStudy = null;
         let flashcardFrontTimerCurrent = -1;
+        // Сторона, для которой заведён таймер: false — лицо, true — оборот.
+        let flashcardFrontTimerBack = false;
         let flashcardFrontTimerStartedAt = 0;
         let flashcardFrontTimerDelay = 0;
         // Номер запуска: чётный и нечётный берут разные @keyframes, иначе при
-        // переходе с карточки на карточку класс полоски не меняется и анимация
+        // смене стороны или карточки класс полоски не меняется и анимация
         // не начинается заново.
         let flashcardFrontTimerSerial = 0;
-        // Сработал при открытом окне («✎ Изменить») — перевернём не за спиной
+        // Сработал при открытом окне («✎ Изменить») — не листаем за спиной
         // окна, а заведём заново, когда окно закроют.
         let flashcardFrontTimerBlocked = false;
 
@@ -20018,35 +20036,46 @@
 
         function isFlashcardFrontTimerPending(study) {
             return flashcardFrontTimerId !== null && flashcardFrontTimerStudy === study &&
-                flashcardFrontTimerCurrent === study.current && !study.flipped;
+                flashcardFrontTimerCurrent === study.current && Boolean(study.flipped) === flashcardFrontTimerBack;
         }
 
         function syncFlashcardFrontTimer(study) {
             const timer = state.flashcardFrontTimer;
             const shouldRun = Boolean(timer && timer.enabled) && !state.flashcardFrontTimerOpen &&
-                state.view === 'card_study' && study.mode === 'flashcards' && !study.completed && !study.flipped;
+                state.view === 'card_study' && study.mode === 'flashcards' && !study.completed &&
+                !isFlashcardAutoAdvancePending(study);
             if (!shouldRun) {
                 cancelFlashcardFrontTimer();
                 return;
             }
             if (isFlashcardFrontTimerPending(study)) return;
             cancelFlashcardFrontTimer();
+            const back = Boolean(study.flipped);
             flashcardFrontTimerBlocked = false;
             flashcardFrontTimerStudy = study;
             flashcardFrontTimerCurrent = study.current;
+            flashcardFrontTimerBack = back;
             flashcardFrontTimerStartedAt = Date.now();
-            flashcardFrontTimerDelay = normalizeFlashcardFrontTimerSeconds(timer.seconds) * 1000;
+            flashcardFrontTimerDelay = (back
+                ? normalizeFlashcardBackTimerSeconds(timer.backSeconds)
+                : normalizeFlashcardFrontTimerSeconds(timer.seconds)) * 1000;
             flashcardFrontTimerSerial += 1;
             flashcardFrontTimerId = setTimeout(() => {
                 flashcardFrontTimerId = null;
                 const live = state.flashcardStudyState;
                 const stillHere = state.view === 'card_study' && live === study && live.mode === 'flashcards' &&
-                    !live.completed && live.current === flashcardFrontTimerCurrent && !live.flipped;
+                    !live.completed && live.current === flashcardFrontTimerCurrent &&
+                    Boolean(live.flipped) === back && state.flashcardFrontTimer.enabled;
                 flashcardFrontTimerStudy = null;
                 flashcardFrontTimerCurrent = -1;
                 if (!stillHere) return;
                 if (document.querySelector('.modal.show')) {
                     flashcardFrontTimerBlocked = true;
+                    return;
+                }
+                if (back) {
+                    // Оборот показан — следующая карточка (на последней — финиш).
+                    stepFlashcard(1);
                     return;
                 }
                 live.flipped = true;
@@ -20080,7 +20109,7 @@
             const timer = state.flashcardFrontTimer;
             const on = Boolean(timer && timer.enabled);
             const open = Boolean(state.flashcardFrontTimerOpen);
-            return `<button class="flashcard-restart-btn flashcard-auto-btn flashcard-front-timer-btn ${on ? 'active' : ''}${open ? ' is-open' : ''}" onclick="toggleFlashcardFrontTimerPanel()" aria-expanded="${open ? 'true' : 'false'}" title="Таймер лицевой стороны: сколько секунд видно лицо, потом карточка откроется сама" aria-label="Таймер лицевой стороны">⏳${on ? `<span class="flashcard-front-timer-sec">${normalizeFlashcardFrontTimerSeconds(timer.seconds)}</span><span class="fc-label"> с</span>` : '<span class="fc-label"> Таймер</span>'}</button>`;
+            return `<button class="flashcard-restart-btn flashcard-auto-btn flashcard-front-timer-btn ${on ? 'active' : ''}${open ? ' is-open' : ''}" onclick="toggleFlashcardFrontTimerPanel()" aria-expanded="${open ? 'true' : 'false'}" title="Таймер карточек: лицо и оборот видны заданные секунды, потом следующая карточка — сама, до финиша" aria-label="Таймер карточек">⏳${on ? `<span class="flashcard-front-timer-sec">${normalizeFlashcardFrontTimerSeconds(timer.seconds)}+${normalizeFlashcardBackTimerSeconds(timer.backSeconds)}</span><span class="fc-label"> с</span>` : '<span class="fc-label"> Таймер</span>'}</button>`;
         }
 
         function renderFlashcardFrontTimerPop() {
@@ -20088,14 +20117,20 @@
             const timer = state.flashcardFrontTimer;
             const on = Boolean(timer && timer.enabled);
             const seconds = normalizeFlashcardFrontTimerSeconds(timer && timer.seconds);
-            const chips = [1, 2, 3, 4, 5].map(n => `<button class="flashcard-front-timer-chip ${on && n === seconds ? 'active' : ''}${!on && n === seconds ? ' is-remembered' : ''}" onclick="setFlashcardFrontTimerSeconds(${n})" aria-pressed="${on && n === seconds ? 'true' : 'false'}" aria-label="${n} с">${n}</button>`).join('');
+            const backSeconds = normalizeFlashcardBackTimerSeconds(timer && timer.backSeconds);
+            const chipRow = (values, current, handler) => values.map(n => `<button class="flashcard-front-timer-chip ${on && n === current ? 'active' : ''}${!on && n === current ? ' is-remembered' : ''}" onclick="${handler}(${n})" aria-pressed="${on && n === current ? 'true' : 'false'}" aria-label="${n} с">${n}</button>`).join('');
             return `
-                <div class="flashcard-front-timer-pop" role="group" aria-label="Таймер лицевой стороны">
+                <div class="flashcard-front-timer-pop" role="group" aria-label="Таймер карточек">
                     <div class="flashcard-front-timer-head">
                         <span class="flashcard-front-timer-title">Лицевая сторона видна</span>
                         <button class="flashcard-front-timer-switch ${on ? 'active' : ''}" onclick="toggleFlashcardFrontTimer()" aria-pressed="${on ? 'true' : 'false'}">${on ? 'Вкл' : 'Выкл'}</button>
                     </div>
-                    <div class="flashcard-front-timer-chips">${chips}<span class="flashcard-front-timer-unit">с</span></div>
+                    <div class="flashcard-front-timer-chips">${chipRow([1, 2, 3, 4, 5], seconds, 'setFlashcardFrontTimerSeconds')}<span class="flashcard-front-timer-unit">с</span></div>
+                    <div class="flashcard-front-timer-head">
+                        <span class="flashcard-front-timer-title">Оборот виден</span>
+                    </div>
+                    <div class="flashcard-front-timer-chips">${chipRow([2, 3, 5, 7, 10], backSeconds, 'setFlashcardBackTimerSeconds')}<span class="flashcard-front-timer-unit">с</span></div>
+                    <div class="flashcard-front-timer-note">Потом — следующая карточка, до конца</div>
                 </div>
             `;
         }
@@ -20114,6 +20149,13 @@
         // Выбор секунд сразу включает таймер: чаще всего его открывают ради этого.
         function setFlashcardFrontTimerSeconds(seconds) {
             state.flashcardFrontTimer.seconds = normalizeFlashcardFrontTimerSeconds(seconds);
+            state.flashcardFrontTimer.enabled = true;
+            saveFlashcardFrontTimer();
+            render();
+        }
+
+        function setFlashcardBackTimerSeconds(seconds) {
+            state.flashcardFrontTimer.backSeconds = normalizeFlashcardBackTimerSeconds(seconds);
             state.flashcardFrontTimer.enabled = true;
             saveFlashcardFrontTimer();
             render();
