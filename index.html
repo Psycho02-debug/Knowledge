@@ -15612,16 +15612,25 @@
             // по высоте на 2–5 px — ради этого экран не трогаем, иначе он
             // подрагивал бы на каждом шаге по строке. Запас поля это покрывает.
             if (Math.abs(delta) < 8) return;
-            window.scrollBy({ top: delta, behavior: 'smooth' });
+            // Сразу, без behavior: 'smooth' (v191). Плавная прокрутка на iPhone
+            // идёт отдельно от страницы: пока она не доехала, следующее нажатие
+            // меряет слова и прокрутку по промежуточному кадру, а восстановление
+            // позиции в render() сбивало её посередине — экран уезжал к концу
+            // текста, и слово под фокусом оказывалось за шапкой.
+            window.scrollTo(0, Math.max(0, window.scrollY + delta));
         }
 
+        // Сразу после render(), в том же кадре (v191): разметка уже обновлена, а
+        // render() и так меряет раскладку, поэтому лишнего пересчёта нет. Раньше
+        // прокрутка ждала следующего кадра, и при частых нажатиях она
+        // накладывалась на восстановление позиции из следующей отрисовки.
+        // Отрисовка отложена (вкладка скрыта) — крутить пока не к чему.
         function scrollToFocusedWord() {
-            requestAnimationFrame(() => {
-                // Связка может занимать несколько строк — держим на виду её
-                // начало и, если влезает, хвост.
-                const focused = document.querySelectorAll('.practice-shell .text-display .word.practice-focus-active');
-                keepFocusedSpanInView(focused[0], focused[focused.length - 1]);
-            });
+            if (document.hidden) return;
+            // Связка может занимать несколько строк — держим на виду её
+            // начало и, если влезает, хвост.
+            const focused = document.querySelectorAll('.practice-shell .text-display .word.practice-focus-active');
+            keepFocusedSpanInView(focused[0], focused[focused.length - 1]);
         }
 
         // §js-hard-words — сложные слова, чип скрытого слова
@@ -16080,7 +16089,6 @@
             // «Открыть слово» — то же, что Return: следующее скрытое слово строго
             // по порядку текста. Нужна, пока есть что открывать.
             const canOpenNext = isPracticeLayout && unrevealedCount > 0;
-            const focusButton = `<button class="practice-skip-btn" onclick="focusNextPracticeWord()" ${canFocusNext ? '' : 'disabled'} title="Перевести фокус на следующее слово, не открывая текущее">Фокус на следующем слове</button>`;
             // «Подсказка» (💡) с v163 — значок в ряду инструментов дока; рисуется
             // всегда и гаснет, когда подсказывать нечего.
             //
@@ -16105,11 +16113,17 @@
                 : !progress || progress.total === 0
                 ? 'Нет скрытых слов'
                 : (progress.allRevealed ? '↺ Скрыть все слова' : 'Показать все скрытые слова');
-            // В «Строке по кругу» (v167) кнопки поменяны местами по просьбе
-            // пользователя: крупная главная — «Фокус на следующем слове», а
-            // «Открыть все слова» / «↺ Ещё круг» / «Готово» — в ряду помощников.
-            const circleFocusPrimaryButton = `<button class="practice-primary-btn" onclick="focusNextPracticeWord()" ${canFocusNext ? '' : 'disabled'} title="Перевести фокус на следующее слово, не открывая текущее">Фокус на следующем слове</button>`;
-            const circleRevealAllButton = `<button class="practice-skip-btn" ${primaryAction ? `onclick="${primaryAction}"` : 'disabled'}>${primaryLabel}</button>`;
+            // Кнопки поменяны местами по просьбе пользователя: крупная главная —
+            // «Фокус на следующем слове», а «Показать все слова» / «↺ Скрыть все
+            // слова» (в «Строке по кругу» — «Открыть все слова» / «↺ Ещё круг» /
+            // «Готово») — в ряду помощников рядом с «Открыть слово». Сначала так
+            // стало в «Строке по кругу» (v167), с v191 — и во всём термине.
+            // В ряду надпись короче: «Показать все скрытые слова» рядом с
+            // «Открыть слово» на 375 px обрезалась бы многоточием.
+            const focusPrimaryButton = `<button class="practice-primary-btn" onclick="focusNextPracticeWord()" ${canFocusNext ? '' : 'disabled'} title="Перевести фокус на следующее слово, не открывая текущее">Фокус на следующем слове</button>`;
+            const revealAllRowLabel = !isCircle && !circlePicking && progress && progress.total > 0 && !progress.allRevealed
+                ? 'Показать все слова' : primaryLabel;
+            const revealAllRowButton = `<button class="practice-skip-btn" ${primaryAction ? `onclick="${primaryAction}"` : 'disabled'} title="${isCircle ? 'Открыть или снова спрятать все слова строки' : 'Показать все скрытые слова или спрятать их снова'}">${revealAllRowLabel}</button>`;
 
             // ——— Полотно изучения (v163) ———
             // Практика (все четыре вида) и «Выбор» — один экран: сверху ряд значков
@@ -16211,12 +16225,12 @@
                             <!-- Ряд не исчезает, когда кнопки не нужны, — кнопки гаснут: иначе
                                  панель меняла высоту, страница укорачивалась и экран прыгал. -->
                             <div class="practice-assist-row">
-                                ${isCircle ? circleRevealAllButton : focusButton}
+                                ${revealAllRowButton}
                                 ${openWordButton}
                             </div>
                         ` : ''}
-                        ${isCircle ? circleFocusPrimaryButton
-                            : `<button class="practice-primary-btn" ${primaryAction ? `onclick="${primaryAction}"` : 'disabled'}>${primaryLabel}</button>`}
+                        ${showAssistRow ? focusPrimaryButton
+                            : `<button class="practice-primary-btn" disabled>${primaryLabel}</button>`}
                         <div class="practice-nav-row practice-nav-arrows${line ? ' practice-nav-lines' : ''}">
                             <button class="practice-nav-btn" onclick="${line ? 'stepPracticeLine(-1)' : 'navigateToTerm(-1)'}" ${(line ? line.index > 0 || nav.hasPrev : nav.hasPrev) ? '' : 'disabled'} title="${line ? 'Предыдущая строка (←)' : 'Предыдущий материал (←)'}">‹</button>
                             <button class="practice-nav-btn" onclick="${line ? 'stepPracticeLine(1)' : 'navigateToTerm(1)'}" ${(line ? line.index < line.count - 1 || nav.hasNext : nav.hasNext) ? '' : 'disabled'} title="${line ? 'Следующая строка (→)' : 'Следующий материал (→)'}">›</button>

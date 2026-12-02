@@ -2,7 +2,7 @@
 
 Обзор для того, кто открывает проект без истории переписки: из чего он состоит, где что лежит в `index.html`, какие есть экраны и режимы, как устроены офлайн и зависимости, какие известны риски. Подсистемы подробно — в [docs/](docs/) (список — §2), правила и маршрут «задача → документ» — в [CLAUDE.md](CLAUDE.md), поведение для пользователя — в [README.md](README.md).
 
-**Версия:** v190 (2026-12-02), `index.html` — около 23 800 строк, 1,2 МБ (по сети около 230 КБ: GitHub Pages отдаёт его сжатым gzip). Номеров строк в документах нет: место в коде задаётся **меткой** `§…` (комментарий в `index.html`, `grep -n "§css-flashcards-study" index.html`) или именем функции (`grep -n "function имя(" index.html`). Карта экранов — [docs/screens.md](docs/screens.md), общий облик — [docs/design.md](docs/design.md), типичные просьбы — [docs/requests.md](docs/requests.md).
+**Версия:** v191 (2026-12-02), `index.html` — около 23 800 строк, 1,2 МБ (по сети около 230 КБ: GitHub Pages отдаёт его сжатым gzip). Номеров строк в документах нет: место в коде задаётся **меткой** `§…` (комментарий в `index.html`, `grep -n "§css-flashcards-study" index.html`) или именем функции (`grep -n "function имя(" index.html`). Карта экранов — [docs/screens.md](docs/screens.md), общий облик — [docs/design.md](docs/design.md), типичные просьбы — [docs/requests.md](docs/requests.md).
 
 ---
 
@@ -334,6 +334,7 @@ getStudyNavigationMeta / navigateToTerm ◄── studyQueue ◄── openText 
 | Версия | Дата | Что изменилось | Где описано |
 |---|---|---|---|
 | v186 | 2026-11-29 | Нижняя панель вкладок и круглая «+» в «Материалах» — над полоской «домой» (`--safe-bottom`); на компьютере отступы прежние. `dev.check`: проверка ориентации окна, ряды с прокруткой вбок | [docs/design.md](docs/design.md), [docs/workflow.md](docs/workflow.md) |
+| v191 | 2026-12-02 | Практика: прокрутка за фокусом сразу и в том же кадре (`keepFocusedSpanInView` без `smooth`, `scrollToFocusedWord` без `requestAnimationFrame`) — на iPhone экран больше не уезжает к концу текста; во всём термине кнопки как в круге: главная — `focusPrimaryButton` «Фокус на следующем слове», «Показать все слова» — в ряду помощи (`revealAllRowButton`) | [docs/practice.md](docs/practice.md), [docs/rendering.md](docs/rendering.md) |
 | v190 | 2026-12-02 | «Карточки» в книжной: круглая зелёная «Дальше» по центру под словом (`.flashcard-center-next-btn` → `stepFlashcard(1)`, с «2×» и «⏱»); длинный текст держится выше неё | [docs/flashcards.md](docs/flashcards.md), [docs/design.md](docs/design.md) |
 | v189 | 2026-12-01 | «Карточки» в книжной: верх экрана не «размыт» — под рядом значков убраны зелёные свечения фона тёмной темы (`body:has(.flashcard-flip-shell)` — ровный `--bg-secondary`), значки ярче (`--text-secondary`) | [docs/flashcards.md](docs/flashcards.md) |
 | v188 | 2026-12-01 | «Карточки»: режим «2× Двойной тап» рядом с «⏱» — «Дальше» сначала открывает оборот, второе «Дальше» листает; с автооткрытием взаимоисключающие | [docs/flashcards.md](docs/flashcards.md), [docs/data.md](docs/data.md) |
