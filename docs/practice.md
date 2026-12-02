@@ -1,7 +1,7 @@
 # Выбор слов и практика
 
 > **Когда читать:** правка «Выбора» (скрытие слов), практики (раскрытие, фокус, подсказка, сложные слова) и «Строки по кругу».  
-> **Версия:** v192 (2026-12-02). Место в коде — метка `§…` или имя функции (`grep -n "§css-…\|function имя(" index.html`).  
+> **Версия:** v193 (2026-12-02). Место в коде — метка `§…` или имя функции (`grep -n "§css-…\|function имя(" index.html`).  
 > **Связано:** [rendering.md](rendering.md) — чипы и «текст не скачет», [input.md](input.md) — клавиши практики, [data.md](data.md) — индексы слов · наверх: [CLAUDE.md](../CLAUDE.md), [ARCHITECTURE.md](../ARCHITECTURE.md)
 
 ## Выбор и скрытие слов (`mode = 'edit'`)
@@ -44,14 +44,15 @@
 
 Раньше кегль ограничивали только класс и самое длинное слово, и короткая строка «Строки по кругу» получала 31–34 px: закрытая — 3 ряда, открытая — 6 рядов по 1–2 слова (открытое слово шире плашки). Теперь на ширине 390 та же строка — 21–25 px на 75–150% и 2→4 ряда по 2–5 слов. Заодно мельче становятся средние тексты `size-lg`/`size-md` — по тому же правилу.
 
-### Круг фокуса (v192)
+### Круг фокуса (v192, размер — v193)
 
 По просьбе пользователя; раздел в коде — `§js-practice-dot`, стили `.practice-dot` в `§css-study-canvas` (после `.study-tool-btn.is-on`). Только практика (`mode = 'practice'`: `default`, `firstletter`, `hints`, `circle`) — «Вписать» и «Собери текст» рисуются другими функциями.
 
 - Значок `STUDY_ICON_DOT` (`.study-tool-dot`, перед 💡) → `togglePracticeDot()`; включён — `.is-on`. В «Строке по кругу» значков справа восемь — в книжной они сужаются до 36px (`.study-tools:has(> :nth-child(8))`), иначе ряд на 375px вылезал за край на 25px.
 - Круг — `renderPracticeDot(canFocusNext)` после дока: `div.practice-dot` с `position: fixed; z-index: 95` (выше дока 90, ниже окон 200), положение и размер — в `style` разметки (`--pdot-x`, `--pdot-y` — центр в долях окна, `--pdot-size`), `clamp` в CSS держит круг на экране и после поворота. Нечего фокусировать (`!canFocusNext`) — класс `is-disabled` (бледный, двигать можно).
-- Жест — `onpointerdown="practiceDotPointerDown(event)"`; `pointermove`/`pointerup`/`pointercancel` вешаются на `window` только на время жеста. Сдвиг меньше 8px (`PRACTICE_DOT_TAP_SLOP`) — нажатие → `focusNextPracticeWord()`; больше — перенос. Палец на ручке `.practice-dot-knob` (на краю под 45°, видимая 26px, ловит 44px) — размер: диаметр меняется на двойной сдвиг от центра; второй палец на круге — щипок. Размер 48–220px (`PRACTICE_DOT_MIN/MAX`).
-- Во время жеста значения пишутся в `el.style` круга; в конце — в `state.practiceDot` `{enabled, x, y, size}`, `savePracticeDot()` (`localStorage 'practiceDot'`) и `render()`, который пишет те же числа в разметку. `touch-action: none` — круг не прокручивает текст, а быстрые нажатия не увеличивают страницу.
+- Жест — `onpointerdown="practiceDotPointerDown(event)"`; `pointermove`/`pointerup`/`pointercancel` вешаются на `window` только на время жеста. Сдвиг меньше 8px (`PRACTICE_DOT_TAP_SLOP`) — нажатие → `focusNextPracticeWord()`; больше — перенос. Второй палец ничего не делает. Ручку на краю и щипок (v192) по просьбе пользователя убрали в v193: размер меняют не жестом, а в шапке.
+- **Размер** — второй ползунок в панели «Aa» (`.study-size-pop`, под верхним рядом): `renderPracticeDotSizeRow()` рисует его только в практике и только при включённом круге. 48–220px шагом 4 (`PRACTICE_DOT_MIN/MAX/STEP`), подпись — в сантиметрах (`formatPracticeDotSize`, 60px = 1 см). `oninput` → `setPracticeDotSize` (только `el.style` круга и подпись), `onchange` → `commitPracticeDotSize` (`savePracticeDot()` и `render()`). Панель `.study-size-pop` с v193 — обёртка над рядами `.practice-textsize-row`, а не сам ряд.
+- Во время жеста и пока тянут ползунок значения пишутся в `el.style` круга; в конце — в `state.practiceDot` `{enabled, x, y, size}`, `savePracticeDot()` (`localStorage 'practiceDot'`) и `render()`, который пишет те же числа в разметку. `touch-action: none` — круг не прокручивает текст, а быстрые нажатия не увеличивают страницу.
 
 ### Док практики — что где (v173)
 

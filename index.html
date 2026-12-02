@@ -1523,8 +1523,9 @@
         }
 
         /* Ползунок размера — поверх текста под шапкой, а не отдельной строкой:
-           открытие не сдвигает ни текст, ни кнопки. */
-        .study-canvas-header .practice-textsize-row.study-size-pop {
+           открытие не сдвигает ни текст, ни кнопки. С включённым кругом фокуса
+           (v193) в той же панели второй ползунок — размер круга. */
+        .study-canvas-header .study-size-pop {
             position: absolute;
             top: calc(100% - 2px);
             left: 12px;
@@ -1532,9 +1533,35 @@
             max-width: 460px;
             margin: 0 auto;
             z-index: 2;
+            border-radius: 14px;
             background: var(--bg-card);
             border: 1px solid var(--border-color);
             box-shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
+        }
+
+        .study-canvas-header .study-size-pop > .practice-textsize-row {
+            margin: 0;
+            border: 0;
+            background: none;
+        }
+
+        .study-canvas-header .study-size-pop > .practice-textsize-row + .practice-textsize-row {
+            border-top: 1px solid var(--border-color);
+            border-radius: 0;
+        }
+
+        /* Значки ползунка круга: маленький и большой зелёный кружок вместо «A». */
+        .practice-dotsize-icon {
+            flex: 0 0 auto;
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: var(--gradient-primary);
+        }
+
+        .practice-dotsize-icon.big {
+            width: 18px;
+            height: 18px;
         }
 
         /* Текст под шапкой и над доком не обрезается краем, а растворяется в фоне.
@@ -1733,7 +1760,8 @@
            --pdot-y), размер — --pdot-size; всё это стоит в разметке (style),
            clamp держит круг на экране и после поворота телефона. Слой выше
            дока (90) и ниже окон (200). touch-action: none — круг тянут, не
-           прокручивая текст, а быстрые нажатия подряд не увеличивают страницу. */
+           прокручивая текст, а быстрые нажатия подряд не увеличивают страницу.
+           Размер (v193) — только ползунком под «Aa» в шапке, не жестом. */
         .practice-dot {
             --pdot-size: 76px;
             position: fixed;
@@ -1761,37 +1789,6 @@
            но его по-прежнему можно двигать и менять ему размер. */
         .practice-dot.is-disabled {
             opacity: 0.35;
-        }
-
-        /* Ручка размера — на краю круга справа внизу (под 45°: 85,36% от
-           левого верхнего угла). Видимая часть 26px, а ловит палец зона 44px
-           (::before). Тянуть от центра — круг больше, к центру — меньше. */
-        .practice-dot-knob {
-            position: absolute;
-            left: calc(85.36% - 13px);
-            top: calc(85.36% - 13px);
-            width: 26px;
-            height: 26px;
-            box-sizing: border-box;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            border-radius: 50%;
-            background: var(--bg-secondary);
-            border: 2px solid var(--accent-primary);
-            color: var(--accent-primary);
-            cursor: nwse-resize;
-        }
-
-        .practice-dot-knob::before {
-            content: '';
-            position: absolute;
-            inset: -9px;
-            border-radius: 50%;
-        }
-
-        .practice-dot-knob svg {
-            pointer-events: none;
         }
 
         .study-tool-btn.is-attention {
@@ -15282,16 +15279,18 @@
         // «Вопросах к выбранным словам» и «Строке по кругу» значок ◎ в шапке
         // ставит на экран зелёный круг — образец круглая «Дальше» «Карточек»
         // (v190). Нажатие на круг — то же, что «Фокус на следующем слове»
-        // (focusNextPracticeWord). Круг тянут пальцем в любое место экрана,
-        // размер меняют ручкой на его краю или двумя пальцами. Включён ли круг,
-        // где он и какого размера — localStorage 'practiceDot', одно на все
-        // материалы. «Вписать» и «Собери текст» рисуются другими функциями —
+        // (focusNextPracticeWord). Круг тянут пальцем в любое место экрана.
+        // Размер (v193, по просьбе пользователя) — ползунком в панели «Aa» шапки
+        // (renderPracticeDotSizeRow); ручку на краю круга и щипок убрали. Включён
+        // ли круг, где он и какого размера — localStorage 'practiceDot', одно на
+        // все материалы. «Вписать» и «Собери текст» рисуются другими функциями —
         // круга там нет.
         // Батарея: pointermove/pointerup висят на window только на время жеста.
-        // Во время жеста круг двигается через el.style; в конце значения уходят
-        // в state, и render() пишет те же числа в разметку.
+        // Во время жеста (и пока тянут ползунок) круг меняется через el.style;
+        // в конце значения уходят в state, и render() пишет те же числа в разметку.
         const PRACTICE_DOT_MIN = 48;
         const PRACTICE_DOT_MAX = 220;
+        const PRACTICE_DOT_STEP = 4;
         // Сдвиг пальца меньше 8px — это нажатие, больше — перетаскивание.
         const PRACTICE_DOT_TAP_SLOP = 8;
         let practiceDotGesture = null;
@@ -15302,6 +15301,11 @@
 
         function clampPracticeDotSize(size) {
             return Math.max(PRACTICE_DOT_MIN, Math.min(PRACTICE_DOT_MAX, Math.round(size) || 76));
+        }
+
+        // Диаметр в сантиметрах для подписи ползунка: на iPhone 1 см ≈ 60 px.
+        function formatPracticeDotSize(size) {
+            return (clampPracticeDotSize(size) / 60).toFixed(1).replace('.', ',') + ' см';
         }
 
         function loadPracticeDot() {
@@ -15339,7 +15343,38 @@
         function renderPracticeDot(canFocus) {
             const dot = state.practiceDot;
             if (!dot || !dot.enabled) return '';
-            return `<div class="practice-dot${canFocus ? '' : ' is-disabled'}" role="button" aria-label="Фокус на следующем слове" title="Фокус на следующем слове (тянуть — переместить, ручка или два пальца — размер)" style="--pdot-x: ${dot.x}; --pdot-y: ${dot.y}; --pdot-size: ${clampPracticeDotSize(dot.size)}px" onpointerdown="practiceDotPointerDown(event)"><span class="practice-dot-knob" aria-hidden="true"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7l10 10M7 13V7h6M17 11v6h-6"/></svg></span></div>`;
+            return `<div class="practice-dot${canFocus ? '' : ' is-disabled'}" role="button" aria-label="Фокус на следующем слове" title="Фокус на следующем слове (тянуть — переместить; размер — в «Aa» наверху)" style="--pdot-x: ${dot.x}; --pdot-y: ${dot.y}; --pdot-size: ${clampPracticeDotSize(dot.size)}px" onpointerdown="practiceDotPointerDown(event)"></div>`;
+        }
+
+        // Второй ряд панели «Aa»: размер круга. Только пока круг включён.
+        function renderPracticeDotSizeRow() {
+            const dot = state.practiceDot;
+            if (!dot || !dot.enabled) return '';
+            const size = clampPracticeDotSize(dot.size);
+            return `<div class="practice-textsize-row practice-dotsize-row">
+                        <span class="practice-dotsize-icon" aria-hidden="true"></span>
+                        <input type="range" class="practice-textsize-slider" min="${PRACTICE_DOT_MIN}" max="${PRACTICE_DOT_MAX}" step="${PRACTICE_DOT_STEP}" value="${size}" oninput="setPracticeDotSize(this.value)" onchange="commitPracticeDotSize()" aria-label="Размер круга фокуса">
+                        <span class="practice-dotsize-icon big" aria-hidden="true"></span>
+                        <span class="practice-textsize-label" id="practiceDotSizeLabel">${formatPracticeDotSize(size)}</span>
+                    </div>`;
+        }
+
+        // Пока тянут ползунок — только вид круга и подпись; на диск и в разметку —
+        // один раз, когда ползунок отпустили (commitPracticeDotSize по change).
+        function setPracticeDotSize(value) {
+            if (!state.practiceDot) return;
+            const size = clampPracticeDotSize(Number(value));
+            state.practiceDot.size = size;
+            const el = document.querySelector('.practice-dot');
+            if (el) el.style.setProperty('--pdot-size', size + 'px');
+            const label = document.getElementById('practiceDotSizeLabel');
+            if (label) label.textContent = formatPracticeDotSize(size);
+        }
+
+        function commitPracticeDotSize() {
+            if (!state.practiceDot) return;
+            savePracticeDot();
+            render();
         }
 
         // Центр круга в px по доле экрана — с тем же ограничением, что clamp в CSS.
@@ -15358,33 +15393,21 @@
             if (!el || !state.practiceDot) return;
             // Без выделения текста, выноски iOS и «мышиных» событий после касания.
             event.preventDefault();
-            const g = practiceDotGesture;
-            if (g) {
-                // Второй палец на круге — размер щипком.
-                if (g.pointers.size !== 1 || g.pointers.has(event.pointerId)) return;
-                g.pointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
-                const pts = Array.from(g.pointers.values());
-                g.mode = 'pinch';
-                g.pinchDist = Math.max(1, Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y));
-                g.pinchSize = g.size;
-                return;
-            }
+            // Второй палец на круге ничего не делает: жест ведёт первый.
+            if (practiceDotGesture) return;
             const size = clampPracticeDotSize(state.practiceDot.size);
             const center = getPracticeDotCenter(size);
-            const onKnob = Boolean(event.target && event.target.closest && event.target.closest('.practice-dot-knob'));
             practiceDotGesture = {
                 el,
-                pointers: new Map([[event.pointerId, { x: event.clientX, y: event.clientY }]]),
-                mode: onKnob ? 'resize' : 'tap',
+                pointerId: event.pointerId,
+                mode: 'tap',
                 startX: event.clientX,
                 startY: event.clientY,
                 startCx: center.x,
                 startCy: center.y,
                 cx: center.x,
                 cy: center.y,
-                size,
-                startSize: size,
-                startDist: Math.hypot(event.clientX - center.x, event.clientY - center.y)
+                size
             };
             window.addEventListener('pointermove', practiceDotPointerMove, { passive: false });
             window.addEventListener('pointerup', practiceDotPointerUp);
@@ -15393,47 +15416,25 @@
 
         function practiceDotPointerMove(event) {
             const g = practiceDotGesture;
-            if (!g || !g.pointers.has(event.pointerId)) return;
+            if (!g || g.pointerId !== event.pointerId) return;
             event.preventDefault();
-            g.pointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
-            if (g.mode === 'settle') return;
-            if (g.mode === 'pinch') {
-                if (g.pointers.size < 2) return;
-                const pts = Array.from(g.pointers.values());
-                const dist = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
-                g.size = clampPracticeDotSize(g.pinchSize * dist / g.pinchDist);
-            } else if (g.mode === 'resize') {
-                // Ручку тянут от центра — круг растёт на двойной сдвиг (радиус → диаметр).
-                const dist = Math.hypot(event.clientX - g.startCx, event.clientY - g.startCy);
-                g.size = clampPracticeDotSize(g.startSize + 2 * (dist - g.startDist));
-            } else {
-                const dx = event.clientX - g.startX;
-                const dy = event.clientY - g.startY;
-                if (g.mode === 'tap') {
-                    if (Math.hypot(dx, dy) < PRACTICE_DOT_TAP_SLOP) return;
-                    g.mode = 'move';
-                }
-                g.cx = g.startCx + dx;
-                g.cy = g.startCy + dy;
+            const dx = event.clientX - g.startX;
+            const dy = event.clientY - g.startY;
+            if (g.mode === 'tap') {
+                if (Math.hypot(dx, dy) < PRACTICE_DOT_TAP_SLOP) return;
+                g.mode = 'move';
             }
             const w = window.innerWidth;
             const h = window.innerHeight;
-            g.cx = Math.max(g.size / 2, Math.min(w - g.size / 2, g.cx));
-            g.cy = Math.max(g.size / 2, Math.min(h - g.size / 2, g.cy));
+            g.cx = Math.max(g.size / 2, Math.min(w - g.size / 2, g.startCx + dx));
+            g.cy = Math.max(g.size / 2, Math.min(h - g.size / 2, g.startCy + dy));
             g.el.style.setProperty('--pdot-x', String(g.cx / w));
             g.el.style.setProperty('--pdot-y', String(g.cy / h));
-            g.el.style.setProperty('--pdot-size', g.size + 'px');
         }
 
         function practiceDotPointerUp(event) {
             const g = practiceDotGesture;
-            if (!g || !g.pointers.has(event.pointerId)) return;
-            g.pointers.delete(event.pointerId);
-            // Щипок кончился, второй палец ещё на экране: ждём его, не двигая круг.
-            if (g.pointers.size) {
-                if (g.mode === 'pinch') g.mode = 'settle';
-                return;
-            }
+            if (!g || g.pointerId !== event.pointerId) return;
             window.removeEventListener('pointermove', practiceDotPointerMove);
             window.removeEventListener('pointerup', practiceDotPointerUp);
             window.removeEventListener('pointercancel', practiceDotPointerUp);
@@ -15448,7 +15449,6 @@
             const h = window.innerHeight;
             state.practiceDot.x = Math.round(Math.max(0, Math.min(1, g.cx / w)) * 10000) / 10000;
             state.practiceDot.y = Math.round(Math.max(0, Math.min(1, g.cy / h)) * 10000) / 10000;
-            state.practiceDot.size = clampPracticeDotSize(g.size);
             savePracticeDot();
             render();
         }
@@ -16391,12 +16391,18 @@
             const toolEdit = `<button class="term-edit-btn study-tool-btn" onclick="showEditTextModal()" title="Редактировать текст" aria-label="Редактировать текст">${STUDY_ICON_EDIT}</button>`;
             // Ползунок размера (v164) — всплывающая панель под верхним рядом, поверх
             // текста: открывается и закрывается, не сдвигая ни текст, ни кнопки.
+            // С включённым кругом фокуса (v193, только практика) — второй ползунок,
+            // размер круга: по просьбе пользователя размер меняют здесь, а не
+            // растягивая круг пальцем.
             const sizeRow = state.practiceSizeControlOpen ? `
-                <div class="practice-textsize-row study-size-pop">
-                    <span class="practice-textsize-icon">A</span>
-                    <input type="range" class="practice-textsize-slider" min="50" max="150" step="5" value="${Math.round((state.practiceTextScale || 1) * 100)}" oninput="setPracticeTextScale(this.value)" onchange="commitPracticeTextScale()">
-                    <span class="practice-textsize-icon big">A</span>
-                    <span class="practice-textsize-label" id="practiceTextScaleLabel">${Math.round((state.practiceTextScale || 1) * 100)}%</span>
+                <div class="study-size-pop">
+                    <div class="practice-textsize-row">
+                        <span class="practice-textsize-icon">A</span>
+                        <input type="range" class="practice-textsize-slider" min="50" max="150" step="5" value="${Math.round((state.practiceTextScale || 1) * 100)}" oninput="setPracticeTextScale(this.value)" onchange="commitPracticeTextScale()" aria-label="Размер текста">
+                        <span class="practice-textsize-icon big">A</span>
+                        <span class="practice-textsize-label" id="practiceTextScaleLabel">${Math.round((state.practiceTextScale || 1) * 100)}%</span>
+                    </div>
+                    ${isPracticeLayout ? renderPracticeDotSizeRow() : ''}
                 </div>
             ` : '';
             // Значки (назад, «сложный», размер, озвучка, правка, подсказка…) с v164
@@ -16462,7 +16468,7 @@
 
             // Круг фокуса (v192): значок перед 💡 включает и выключает круг.
             const dotOn = Boolean(state.practiceDot && state.practiceDot.enabled);
-            const toolDot = `<button class="term-edit-btn study-tool-btn study-tool-dot${dotOn ? ' is-on' : ''}" onclick="togglePracticeDot()" aria-pressed="${dotOn ? 'true' : 'false'}" title="${dotOn ? 'Убрать круг фокуса' : 'Круг фокуса: нажатие — фокус на следующем слове; круг можно двигать и менять размер'}" aria-label="Круг фокуса">${STUDY_ICON_DOT}</button>`;
+            const toolDot = `<button class="term-edit-btn study-tool-btn study-tool-dot${dotOn ? ' is-on' : ''}" onclick="togglePracticeDot()" aria-pressed="${dotOn ? 'true' : 'false'}" title="${dotOn ? 'Убрать круг фокуса' : 'Круг фокуса: нажатие — фокус на следующем слове; круг можно двигать, размер — в «Aa»'}" aria-label="Круг фокуса">${STUDY_ICON_DOT}</button>`;
 
             const practiceHeader = buildHeader(`
                                 ${toolAttention}
