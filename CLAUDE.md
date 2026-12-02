@@ -6,6 +6,7 @@
 
 ## С чего начать любую просьбу
 
+0. **Где код?** `dev/map.sh` — живая карта `index.html` (метки, строки, описания, ≈9 КБ); `dev/map.sh имяФункции` — где она; `dev/map.sh js-область` — функции области с комментариями; `dev/map.sh -s` — поля `state`. Всегда совпадает с кодом — быстрее и точнее, чем листать документы.
 1. **Какой экран?** Слова пользователя → экран, функция, стили, ключ для проверки — [docs/screens.md](docs/screens.md). Не уверены — спросите.
 2. **Что за просьба?** Порядок действий для типичных («как на экране X», «не попадаю пальцем», «в книжной», «добавь настройку», «не появилось») — [docs/requests.md](docs/requests.md).
 3. **Про вид и удобство** — образцы экранов, размеры, кнопки, ориентации — [docs/design.md](docs/design.md).
@@ -17,11 +18,18 @@
 
 ## Код в пяти фактах
 
-1. Всё приложение — `index.html` (~23 800 строк, 1,2 МБ): `<style>`, 14 окон статичной разметкой, основной `<script>`. Рядом `sw.js`, `manifest.json`, иконки, `fonts.css` и `fonts/` (не трогать: имя файла и есть содержимое), `dev/` — инструменты проверки. Ни сборки, ни библиотек, ни сети.
-2. **Метки вместо номеров строк**: области стилей и скрипта начинаются комментариями `/* §css-… — … */` и `// §js-… — …`. `grep -n "§css-\|§js-" index.html` — карта файла; функции — `grep -n -E "^        (async )?function " index.html`. Номеров строк в документах нет и не пишите их.
+1. Всё приложение — `index.html` (~23 400 строк, 1,2 МБ): `<style>`, 14 окон статичной разметкой, основной `<script>`. Рядом `sw.js`, `manifest.json`, иконки, `fonts.css` и `fonts/` (не трогать: имя файла и есть содержимое), `dev/` — инструменты проверки. Ни сборки, ни библиотек, ни сети.
+2. **Метки вместо номеров строк**: области стилей и скрипта начинаются комментариями `/* §css-… — … */` и `// §js-… — …`. Карта файла — `dev/map.sh`; функции — `grep -n -E "^        (async )?function " index.html`. Номеров строк в документах нет и не пишите их.
 3. Скрипт классический, не модуль: функции глобальные, обработчики — строки `onclick="fn()"` в шаблонах. Переименовывая функцию, ищите имя и в шаблонах; модуль или IIFE сломает все `onclick`.
 4. Одно состояние `state` (`let`, в `window` его нет). Действие меняет `state` → `render()` → `renderScreen()` → `render*View()` собирает HTML-строку → `setAppHtml()` переносит только отличия (`patchChildNodes`) или пересобирает экран.
-5. Данные — в `localStorage` (`wordMemorizer` и ещё семь ключей), звук — в IndexedDB; запись отложенная (`saveData()`). Язык интерфейса, комментариев, коммитов и документации — русский.
+5. Данные — в `localStorage` (`wordMemorizer` и ещё одиннадцать маленьких ключей — список в [data.md](docs/data.md)), звук — в IndexedDB; запись отложенная (`saveData()`). Язык интерфейса, комментариев, коммитов и документации — русский.
+
+## Скелет программы за минуту
+
+- **Данные** (`localStorage['wordMemorizer']`, схема — [data.md](docs/data.md)) — три ветки: `folders` — папки → модули (`subfolders`) → материалы `Text` (`title`, `content`, скрытые слова — индексы в `content.split(/(\s+)/)`); `flashcardFolders` — папки → `cards` `{front, back, image, attention, superHard}`; `courseFolders` — курсы → `lessons` → `tasks` (`quiz` / `match`).
+- **Экран** — `state.view`: вкладки `home`, `learning`, `stats`, `profile`; тексты `folders` → `texts` («Материалы») → `term_chooser` (меню материала) → `practice` / `type`; карточки `card_folders` → `card_folder` → `card_study`; курсы `course_folders` → `course_folder` → `course_lesson`(`_edit`). Внутри `practice` режим — `state.mode` (`edit` «Выбор», `practice`, `game`, `quiz`, `numbers`, `termcard`, `linecards`, `questions`, `example`), у практики ещё `state.practiceMode` (`default`, `firstletter`, `hints`, `circle`). Ветвление — `renderScreen()` (`§js-render`).
+- **Путь материала**: `openText(vi)` → `term_chooser` → `openTermInMode(i, mode, practiceMode)` → `renderPracticeView` (или свой `render…View`). **Путь карточек**: `openFlashcardFolder` → `startFlashcardStudy` → `card_study`, листание `stepFlashcard`, переворот `flipFlashcard`.
+- **Что пишется на диск, а что нет**: данные выше — через `saveData()` (отложенно); состояние экрана (`revealedWords`, `flashcardStudyState`, открытые панели) — нет; маленькие настройки — своими ключами `localStorage` (`flashcardAutoReveal`, `flashcardFrontTimer`, … — [data.md](docs/data.md)).
 
 graphify разбирает только документацию (`.md`, `sw.js`, `manifest.json`): им удобно искать по документам, код — `grep` по меткам и именам.
 
@@ -42,7 +50,7 @@ graphify разбирает только документацию (`.md`, `sw.js
 | Экран «Материалы», перенос через буфер, загрузка списка | [docs/transfer.md](docs/transfer.md) |
 | Флеш-карточки, курсы, статистика, главная, профиль | [docs/flashcards.md](docs/flashcards.md) |
 | Батарея, скорость, замеры, сравнение с прошлой версией | [docs/performance.md](docs/performance.md) |
-| Проверка в браузере (`dev/`), стиль кода, рецепты, мёртвый код | [docs/workflow.md](docs/workflow.md) |
+| Команды `dev/` (`map.sh`, `doc-check.sh`, проверка в браузере), стиль кода, рецепты, мёртвый код | [docs/workflow.md](docs/workflow.md) |
 | Как функция выглядит для пользователя, таблица клавиш | [README.md](README.md) |
 
 ## Обязательное при каждой правке
@@ -50,7 +58,7 @@ graphify разбирает только документацию (`.md`, `sw.js
 1. **Проверка до браузера** — `dev/check.sh` (синтаксис скрипта, комментарии стилей, повторы меток).
 2. **Проверка в браузере** — `dev/serve.sh <scratchpad>/site [порт]` → `preview_start {name: "pwa-dev"}` → адрес с новым `?v=N` → в странице `dev/fixtures.js`, `dev.safe(…)`, `dev.open('ключ')`, `await dev.check()`, скриншот. Подробно — [workflow.md](docs/workflow.md), «Проверка в браузере». Повторять `serve.sh` после каждой правки.
 3. **Изменили `index.html` — `dev/bump.sh`** (версия `CACHE` в `sw.js`). Service worker работает «сначала кэш»: без новой версии телефон покажет старую копию — причина номер один жалоб «правка не появилась». `cache: 'no-cache'` при установке в `sw.js` не убирать. Правка одних `.md` и `dev/` версию не меняет.
-4. **Документация** по-русски — по таблице «Что обновить после правки» в [requests.md](docs/requests.md): README для пользователя, документ темы, [screens.md](docs/screens.md) / [design.md](docs/design.md), строка в журнал ARCHITECTURE §8, `Версия:` в шапке изменённого документа. Новая область кода — метка `§…`.
+4. **Документация** по-русски — по таблице «Что обновить после правки» в [requests.md](docs/requests.md): README для пользователя, документ темы, [screens.md](docs/screens.md) / [design.md](docs/design.md), строка в журнал ARCHITECTURE §8, `Версия:` в шапке изменённого документа. Новая область кода — метка `§…` и строка в ARCHITECTURE §3. Затем **`dev/doc-check.sh`** — должен сказать «Документы сходятся с кодом».
 5. **`graphify update .`** в `pwa/`.
 6. **Коммит и пуш — без вопросов** (постоянное разрешение для этого репозитория, SSH-ключ `claude-deploy-igra`):
    - автор — только скрытая почта `277745190+Psycho02-debug@users.noreply.github.com` (стоит в `.git/config`; в свежем клоне проверьте `git config user.email`). Репозиторий публичный, личную почту не светить; старую историю без решения пользователя не переписывать;

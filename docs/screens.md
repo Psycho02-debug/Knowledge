@@ -1,12 +1,12 @@
 # Карта экранов
 
 > **Когда читать:** первым делом при любой просьбе про то, что пользователь видит. Одна строка — один экран: как его называет пользователь, что это в коде, какая функция рисует, где стили, как открыть для проверки и где подробности.  
-> **Версия:** v195 (2026-12-02).  
+> **Версия:** v197 (2026-12-02).  
 > **Связано:** [design.md](design.md) — общий облик и образцы экранов, [requests.md](requests.md) — что делать с типичными просьбами · наверх: [CLAUDE.md](../CLAUDE.md)
 
 ## Как пользоваться
 
-- **Найти код.** Функция — `grep -n "function renderX(" index.html`. Метка стилей или области скрипта — `grep -n "§css-flashcards-study" index.html` (метки `§…` — комментарии в `index.html`, их список — ниже, «Все метки»).
+- **Найти код.** Быстрее всего — `dev/map.sh имяФункции` (строка и область) или `dev/map.sh js-имя` (все функции области). Иначе функция — `grep -n "function renderX(" index.html`. Метка стилей или области скрипта — `grep -n "§css-flashcards-study" index.html` (метки `§…` — комментарии в `index.html`, их список — ниже, «Все метки»).
 - **Открыть для проверки.** `dev.open('ключ')` из [dev/fixtures.js](../dev/fixtures.js): засеет тестовые данные и откроет экран. Как подключить — [workflow.md](workflow.md), «Проверка в браузере».
 - **Слова пользователя.** «Термин» и «материал» — одно и то же: запись в папке текстов. Не уверены, какой экран имеется в виду, — спросите.
 
@@ -62,7 +62,7 @@
 |---|---|---|---|---|---|
 | «папки карточек» | `view = 'card_folders'` | `renderFlashcardFoldersView` | `§css-learning-hub` | `card-folders` | [flashcards.md](flashcards.md) |
 | «папка карточек», «список карточек» | `view = 'card_folder'` | `renderFlashcardFolderView` | `§css-flashcards` | `card-folder` | [flashcards.md](flashcards.md), «Папка» |
-| «карточки», «изучение карточек», «переворот», «автооткрытие», «двойной тап» | `mode = 'flashcards'` | `renderFlashcardStudyView` | `§css-flashcards-study`, в книжной `§css-flashcards-portrait`, на боку `§css-flashcards-landscape` | `cards` | [flashcards.md](flashcards.md), «Режим «Карточки»» |
+| «карточки», «изучение карточек», «переворот», «автооткрытие», «двойной тап», «таймер» (⏳ лицевой стороны) | `mode = 'flashcards'` | `renderFlashcardStudyView` | `§css-flashcards-study`, в книжной `§css-flashcards-portrait`, на боку `§css-flashcards-landscape` | `cards` | [flashcards.md](flashcards.md), «Режим «Карточки»» |
 | «только сложные», «суперсложные» | то же, `onlyHard = true / 'super'` | то же | то же | `cards-hard`, `cards-super` | там же |
 | экран «завершено» | `study.completed` | `renderFlashcardModeComplete` | `§css-flashcards-study` | `cards` → пролистать до конца | там же |
 

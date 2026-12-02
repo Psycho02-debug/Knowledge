@@ -2,7 +2,7 @@
 
 Обзор для того, кто открывает проект без истории переписки: из чего он состоит, где что лежит в `index.html`, какие есть экраны и режимы, как устроены офлайн и зависимости, какие известны риски. Подсистемы подробно — в [docs/](docs/) (список — §2), правила и маршрут «задача → документ» — в [CLAUDE.md](CLAUDE.md), поведение для пользователя — в [README.md](README.md).
 
-**Версия:** v196 (2026-12-02), `index.html` — около 23 800 строк, 1,2 МБ (по сети около 230 КБ: GitHub Pages отдаёт его сжатым gzip). Номеров строк в документах нет: место в коде задаётся **меткой** `§…` (комментарий в `index.html`, `grep -n "§css-flashcards-study" index.html`) или именем функции (`grep -n "function имя(" index.html`). Карта экранов — [docs/screens.md](docs/screens.md), общий облик — [docs/design.md](docs/design.md), типичные просьбы — [docs/requests.md](docs/requests.md).
+**Версия:** v197 (2026-12-02), `index.html` — около 23 400 строк, 1,2 МБ (по сети около 230 КБ: GitHub Pages отдаёт его сжатым gzip). **Самая быстрая и всегда точная карта кода — `dev/map.sh`** (все метки со строками и размерами; `dev/map.sh js-имя` — функции области с комментариями; `dev/map.sh имяФункции` — где она; `dev/map.sh -s` — поля `state`). Таблица §3 ниже объясняет области словами. Номеров строк в документах нет: место в коде задаётся **меткой** `§…` (комментарий в `index.html`, `grep -n "§css-flashcards-study" index.html`) или именем функции (`grep -n "function имя(" index.html`). Карта экранов — [docs/screens.md](docs/screens.md), общий облик — [docs/design.md](docs/design.md), типичные просьбы — [docs/requests.md](docs/requests.md).
 
 ---
 
@@ -71,7 +71,7 @@
 | `docs/flashcards.md` | Флеш-карточки, курсы, статистика, главная, профиль | Правка этих разделов |
 | `docs/performance.md` | Требования к батарее и скорости, как мерить, история оптимизаций с замерами | Новая оптимизация или замер |
 | `docs/workflow.md` | Проверка правок, стиль кода, рецепты изменений, мёртвый код, команды для ориентирования | Новый приём проверки или рецепт |
-| `dev/` | Инструменты проверки, не часть приложения (service worker их не кэширует): `check.sh`, `serve.sh`, `fixtures.js`, `bump.sh`, `deploy-check.sh` — [docs/workflow.md](docs/workflow.md) | Новый экран — ключ в `fixtures.js` |
+| `dev/` | Инструменты, не часть приложения (service worker их не кэширует): `map.sh` (карта кода), `doc-check.sh` (документы ↔ код), `check.sh`, `serve.sh`, `fixtures.js`, `bump.sh`, `deploy-check.sh` — [docs/workflow.md](docs/workflow.md) | Новый экран — ключ в `fixtures.js` |
 | `README.md` | Возможности и клавиши — для пользователя | Новая функция или клавиша |
 | `.gitignore` | `.DS_Store` и `graphify-out/` | — |
 | `graphify-out/` | Не в git. Граф graphify, обновляется `graphify update .`. Разбирает только `.md`, `sw.js` и `manifest.json`, но не `index.html` — для кода нужен `grep` | Сам |
@@ -112,7 +112,7 @@
 
 ### Основной скрипт по областям
 
-Порядок в файле — исторический, а не логический. Таблица идёт сверху вниз; каждая строка — метка `// §js-…` в начале области (`grep -n "§js-" index.html`), область тянется до следующей метки. Внутри областей крупные разделы помечены заголовками `// ——— Название ———` (`grep -n "^        // ——— " index.html`).
+Порядок в файле — исторический, а не логический. Живой список областей с номерами строк и функциями — `dev/map.sh` (таблица ниже может отстать, `dev/doc-check.sh` это ловит). Таблица идёт сверху вниз; каждая строка — метка `// §js-…` в начале области (`grep -n "§js-" index.html`), область тянется до следующей метки. Внутри областей крупные разделы помечены заголовками `// ——— Название ———` (`grep -n "^        // ——— " index.html`).
 
 | Метка | Область | Ключевые функции |
 |---|---|---|
@@ -134,7 +134,7 @@
 | `§js-nav` | Главная навигация и нижняя панель вкладок | `setPrimaryView`, `handlePrimaryCreateAction`, `openLearningBranch`, `renderBottomNav`, `renderShell` |
 | `§js-home-hub` | Главная, «База знаний», хаб обучения, папки карточек | `renderHomeView`, `renderSharedView`, `renderLearningHubView`, `renderFlashcardFoldersView`, `renderFlashcardFolderView` |
 | `§js-courses` | Курсы: действия, экраны, окна | `openCourseLesson`, `submitCourseQuizChoice`, `selectCourseMatchTerm`, `renderCourseFoldersView`, `renderCourseFolderView`, `renderCourseLessonEditView`, `renderCourseLessonView`, `saveCourseLesson`, `saveCourseTask` |
-| `§js-flashcards-study-view` | Экраны изучения карточек | `renderFlashcardModeToolbar` (шапка, «↺ Начать заново», «⏱ Автооткрытие»), `getFlashcardTextLengthClass` (мельче длинный текст в альбомной), `renderFlashcardModeComplete`, `renderFlashcard{Learn,Write,Test,Match,Browse}Body`, `renderFlashcardStudyView` |
+| `§js-flashcards-study-view` | Экран изучения карточек (с v195 один режим — «Карточки») | `renderFlashcardModeToolbar` (шапка: «↺ Начать заново», «⏱ Автооткрытие», «2×», «⏳» и его панель), `getFlashcardTextLengthClass` (мельче длинный текст в альбомной), `renderFlashcardModeComplete` («Карточки пройдены»), `renderFlashcardStudyView` |
 | `§js-stats-profile` | Статистика, экспорт папки в JSON, список папок, профиль | `renderStatsView`, `shareFolder`, `renderFoldersView`, `renderProfileView` |
 | `§js-texts-view` | **Экран «Материалы»** (список материалов папки) | `renderTextsView` |
 | `§js-chooser` | Экран материала (выбор режима), шапка термина | `renderChooserView`, `navigateChooser`, `getTermNavHeader` |
@@ -152,7 +152,8 @@
 | `§js-game-quiz` | «Собери текст», тест по материалу, тест по папке | `renderGameView`, `renderQuizView`, `selectQuizOption`, `renderFolderQuizView` |
 | `§js-game-setup` | Окно запуска игр, перенос материалов в модуль, логика теста по папке | `openGameSetup`, `startGameWithSelected`, `showTransferTermsModal`, `transferSelectedTermsToSubfolder`, `startFolderQuiz` |
 | `§js-matching` | Запись статистики, «Сопоставление», правка и удаление материала из списка, ход в «Собери текст» | `recordStudyStats`, `startMatchingGame`, `renderMatchingView`, `editTerm`, `deleteTerm`, `selectWord` |
-| `§js-flashcards` | Открытие папок, карточки: действия, перенос и движок изучения | `openFolder`, `openFlashcardFolder`, `startFlashcardMode`, `flipFlashcard`, «⏱ Автооткрытие» (`startFlashcardAutoAdvance`, `cancelFlashcardAutoAdvance`, `changeFlashcardAutoRevealSeconds`, `stepFlashcard`); внутри — `§js-flashcard-front-timer`, «⏳ Таймер лицевой стороны» (`syncFlashcardFrontTimer`, `renderFlashcardFrontTimerPop`, `setFlashcardFrontTimerSeconds`) |
+| `§js-flashcards` | Открытие папок, карточки: действия, перенос и движок изучения | `openFolder`, `openFlashcardFolder`, `startFlashcardMode`, `flipFlashcard`, `restartFlashcardFromStart`, «⏱ Автооткрытие» (`startFlashcardAutoAdvance`, `cancelFlashcardAutoAdvance`, `changeFlashcardAutoRevealSeconds`), «2×» (`toggleFlashcardDoubleTap`), `stepFlashcard` |
+| `§js-flashcard-front-timer` | «⏳ Таймер лицевой стороны» «Карточек» (v196) | `syncFlashcardFrontTimer` (заводит и гасит таймер; вызывает его `renderFlashcardStudyView` из `§js-flashcards-study-view`), `renderFlashcardFrontTimerButton`, `renderFlashcardFrontTimerPop`, `toggleFlashcardFrontTimer`, `setFlashcardFrontTimerSeconds` |
 | `§js-text-nav` | Навигация по текстам | `openSubfolder`, `openText`, `openTermInMode`, `switchStudyModeByHotkey`, `goBack`, `goBackToTexts`, `goBackToChooser` |
 | `§js-escape` | Экранирование, переход между материалами | `escapeHtml`, `escapeHtmlAttr`, `navigateToTerm` |
 | `§js-description` | Поле описания: автонумерация списков | `handleDescriptionFocus`, `insertNextListNumber`, `renumberListBelow`, `handleDescriptionBeforeInput` |
@@ -337,6 +338,7 @@ getStudyNavigationMeta / navigateToTerm ◄── studyQueue ◄── openText 
 |---|---|---|---|
 | v186 | 2026-11-29 | Нижняя панель вкладок и круглая «+» в «Материалах» — над полоской «домой» (`--safe-bottom`); на компьютере отступы прежние. `dev.check`: проверка ориентации окна, ряды с прокруткой вбок | [docs/design.md](docs/design.md), [docs/workflow.md](docs/workflow.md) |
 | v191 | 2026-12-02 | Практика: прокрутка за фокусом сразу и в том же кадре (`keepFocusedSpanInView` без `smooth`, `scrollToFocusedWord` без `requestAnimationFrame`) — на iPhone экран больше не уезжает к концу текста; во всём термине кнопки как в круге: главная — `focusPrimaryButton` «Фокус на следующем слове», «Показать все слова» — в ряду помощи (`revealAllRowButton`) | [docs/practice.md](docs/practice.md), [docs/rendering.md](docs/rendering.md) |
+| v197 | 2026-12-02 | Документация для быстрого входа: `dev/map.sh` — живая карта кода (метки, функции области, где функция, поля `state`), `dev/doc-check.sh` — сверка документов с кодом; «Скелет программы за минуту» в CLAUDE.md; исправлены устаревшие строки (режимы карточек, убранные в v195, число строк и ключей); в коде — возвращена метка `§js-defaults`, блок `§js-flashcard-front-timer` вынесен из середины `§js-flashcards` (поведение не менялось) | [CLAUDE.md](CLAUDE.md), [docs/workflow.md](docs/workflow.md) |
 | v196 | 2026-12-02 | «Карточки»: «⏳ Таймер лицевой стороны» в верхнем ряду — панель «Вкл/Выкл» и 1–5 с; лицо видно N с, потом карточка переворачивается сама; ключ `flashcardFrontTimer` | [docs/flashcards.md](docs/flashcards.md), [docs/data.md](docs/data.md) |
 | v195 | 2026-12-02 | Флеш-карточки: по просьбе пользователя остались только «Карточки» — убраны таймер ответа и «Форматы» в папке («Заучивание», «Письмо», «Тест», «Подбор», «Просмотр карточек») вместе с экранами, движком, стилями и `flashcardSessionConfig`; чужой `mode` в `renderFlashcardStudyView` — назад в папку; конец занятия — «Карточки пройдены» | [docs/flashcards.md](docs/flashcards.md) |
 | v194 | 2026-12-02 | «Карточки» в книжной: круглую «Дальше» можно перетащить в любое место экрана, по просьбе пользователя (`§js-flashcard-dot`, общий жест с кругом фокуса, `state.flashcardDot`, `localStorage 'flashcardDot'`); нажатие — по-прежнему `stepFlashcard(1)`; кружок выше рядов кнопок (`z-index: 3`) | [docs/flashcards.md](docs/flashcards.md), [docs/data.md](docs/data.md) |

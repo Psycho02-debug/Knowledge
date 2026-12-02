@@ -10080,6 +10080,7 @@
             return changed;
         }
 
+        // §js-defaults — значения по умолчанию, профиль
         function getDefaultFlashcardStudyState() {
             return {
                 mode: 'flashcards',
@@ -19925,6 +19926,64 @@
             render();
         }
 
+        // Шаг: 0,5 → 0,7 → 1 с, дальше полсекунды до 5 с, потом секунда; до 60 с.
+        function changeFlashcardAutoRevealSeconds(direction) {
+            const current = normalizeFlashcardAutoRevealSeconds(state.flashcardAutoReveal.seconds);
+            let next;
+            if (direction > 0) {
+                next = current < 0.7 ? 0.7 : current < 1 ? 1 : current + (current < 5 ? 0.5 : 1);
+            } else {
+                next = current <= 0.7 ? 0.5 : current <= 1 ? 0.7 : current - (current <= 5 ? 0.5 : 1);
+            }
+            state.flashcardAutoReveal.seconds = normalizeFlashcardAutoRevealSeconds(next);
+            saveFlashcardAutoReveal();
+            render();
+        }
+
+        function stepFlashcard(direction) {
+            if (state.view !== 'card_study' || state.flashcardStudyState.mode !== 'flashcards') return;
+            const study = state.flashcardStudyState;
+            if (study.completed) return;
+            const wasWaiting = isFlashcardAutoAdvancePending(study);
+            cancelFlashcardAutoAdvance();
+            if (direction > 0 && !wasWaiting && !study.flipped && state.flashcardAutoReveal.enabled) {
+                study.flipped = true;
+                startFlashcardAutoAdvance(study);
+                render();
+                return;
+            }
+            if (direction > 0 && !study.flipped && state.flashcardDoubleTap) {
+                study.flipped = true;
+                render();
+                return;
+            }
+            if (direction < 0) {
+                if (study.current === 0) return;
+                study.current -= 1;
+                study.currentCardIndex = study.order[study.current] ?? null;
+                study.flipped = false;
+                rememberFlashcardStudyPosition();
+                render();
+                return;
+            }
+            if (study.current >= study.order.length - 1) {
+                // Прошли до конца — в следующий раз «Изучать» начнёт с первой.
+                const folder = getCurrentFlashcardFolder();
+                if (folder && isResumableFlashcardStudy(study) && 'studyPosition' in folder) {
+                    delete folder.studyPosition;
+                    saveData();
+                }
+                completeFlashcardStudy('flashcard_flip', study.order.length, study.order.length);
+                render();
+                return;
+            }
+            study.current += 1;
+            study.currentCardIndex = study.order[study.current] ?? null;
+            study.flipped = false;
+            rememberFlashcardStudyPosition();
+            render();
+        }
+
         // §js-flashcard-front-timer — «⏳ Таймер лицевой стороны» (v196)
         // Включён — у каждой закрытой карточки лицевая сторона видна заданные
         // 1–5 секунд, потом карточка сама переворачивается (полоска внизу
@@ -20057,64 +20116,6 @@
             state.flashcardFrontTimer.seconds = normalizeFlashcardFrontTimerSeconds(seconds);
             state.flashcardFrontTimer.enabled = true;
             saveFlashcardFrontTimer();
-            render();
-        }
-
-        // Шаг: 0,5 → 0,7 → 1 с, дальше полсекунды до 5 с, потом секунда; до 60 с.
-        function changeFlashcardAutoRevealSeconds(direction) {
-            const current = normalizeFlashcardAutoRevealSeconds(state.flashcardAutoReveal.seconds);
-            let next;
-            if (direction > 0) {
-                next = current < 0.7 ? 0.7 : current < 1 ? 1 : current + (current < 5 ? 0.5 : 1);
-            } else {
-                next = current <= 0.7 ? 0.5 : current <= 1 ? 0.7 : current - (current <= 5 ? 0.5 : 1);
-            }
-            state.flashcardAutoReveal.seconds = normalizeFlashcardAutoRevealSeconds(next);
-            saveFlashcardAutoReveal();
-            render();
-        }
-
-        function stepFlashcard(direction) {
-            if (state.view !== 'card_study' || state.flashcardStudyState.mode !== 'flashcards') return;
-            const study = state.flashcardStudyState;
-            if (study.completed) return;
-            const wasWaiting = isFlashcardAutoAdvancePending(study);
-            cancelFlashcardAutoAdvance();
-            if (direction > 0 && !wasWaiting && !study.flipped && state.flashcardAutoReveal.enabled) {
-                study.flipped = true;
-                startFlashcardAutoAdvance(study);
-                render();
-                return;
-            }
-            if (direction > 0 && !study.flipped && state.flashcardDoubleTap) {
-                study.flipped = true;
-                render();
-                return;
-            }
-            if (direction < 0) {
-                if (study.current === 0) return;
-                study.current -= 1;
-                study.currentCardIndex = study.order[study.current] ?? null;
-                study.flipped = false;
-                rememberFlashcardStudyPosition();
-                render();
-                return;
-            }
-            if (study.current >= study.order.length - 1) {
-                // Прошли до конца — в следующий раз «Изучать» начнёт с первой.
-                const folder = getCurrentFlashcardFolder();
-                if (folder && isResumableFlashcardStudy(study) && 'studyPosition' in folder) {
-                    delete folder.studyPosition;
-                    saveData();
-                }
-                completeFlashcardStudy('flashcard_flip', study.order.length, study.order.length);
-                render();
-                return;
-            }
-            study.current += 1;
-            study.currentCardIndex = study.order[study.current] ?? null;
-            study.flipped = false;
-            rememberFlashcardStudyPosition();
             render();
         }
 
