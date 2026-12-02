@@ -1,7 +1,7 @@
 # Состояние и данные
 
 > **Когда читать:** правка `state`, полей материала, ключей `localStorage`, индексов слов, записи на диск и запуска.  
-> **Версия:** v193 (2026-12-02). Место в коде — метка `§…` или имя функции (`grep -n "§css-…\|function имя(" index.html`).  
+> **Версия:** v194 (2026-12-02). Место в коде — метка `§…` или имя функции (`grep -n "§css-…\|function имя(" index.html`).  
 > **Связано:** [rendering.md](rendering.md) — кто читает данные при отрисовке, [practice.md](practice.md), [audio.md](audio.md) — пометка звука · наверх: [CLAUDE.md](../CLAUDE.md), [ARCHITECTURE.md](../ARCHITECTURE.md)
 
 ## Состояние
@@ -62,6 +62,7 @@
 | `flashcardAutoReveal` | `{ enabled, seconds }` — «⏱ Автооткрытие» в режиме «Карточки» (v182); читается при запуске, пишется сразу |
 | `flashcardDoubleTap` | `true`/`false` — «2× Двойной тап» в режиме «Карточки» (v188); читается при запуске, пишется сразу |
 | `practiceDot` | `{ enabled, x, y, size }` — круг фокуса на полотне практики (v192): включён ли, центр в долях окна, диаметр 48–220 px; читается при запуске, пишется в конце перетаскивания и когда отпустили ползунок размера (v193) |
+| `flashcardDot` | `{ x, y }` или `null` — куда перетащили круглую «Дальше» «Карточек» (v194), центр в долях окна; `null` — на своём месте |
 | `learningGuideOpen` | Раскрытые справки на экране «Обучение» |
 
 ### Переменные вне `state`
@@ -107,6 +108,7 @@
 | `practiceTextScale` | Проценты строкой, например `'115'` | `setPracticeTextScale()`, сразу |
 | `flashcardAutoReveal` | JSON `{ enabled, seconds }` — «⏱ Автооткрытие» в режиме «Карточки»: включено ли и сколько секунд держать оборот (0,5, 0,7, 1, дальше шаг 0,5 до 5 и 1 до 60; 0,7 — с v183) | `toggleFlashcardAutoReveal()`, `changeFlashcardAutoRevealSeconds()`, сразу; читает `loadFlashcardAutoReveal()` при запуске |
 | `practiceDot` | JSON `{ enabled, x, y, size }` — круг фокуса в практике (v192) | `togglePracticeDot()`, конец перетаскивания, `commitPracticeDotSize()` (ползунок в «Aa», v193); читает `loadPracticeDot()` при запуске |
+| `flashcardDot` | JSON `{ x, y }` — место круглой «Дальше» «Карточек» (v194) | конец перетаскивания (`finishFlashcardDotGesture`); читает `loadFlashcardDot()` при запуске |
 | `flashcardDoubleTap` | `'1'` / `'0'` — «2× Двойной тап» в режиме «Карточки»: «Дальше» сначала открывает оборот, второе — следующая карточка (v188) | `toggleFlashcardDoubleTap()`, сразу; читает `loadFlashcardDoubleTap()` при запуске |
 | `audioPlayerRate` | Скорость плеера озвучки — одно из `AUDIO_PLAYER_RATES`: от `'0.5'` до `'2'`; чужое значение читается как `1` | `setAudioPlayerRate()`, по выбору в списке |
 | `wordMemorizerBuiltInSets` | JSON-массив названий готовых наборов карточек, которые уже предлагались | `ensureBuiltInFlashcardFolders()`, при запуске, только если список изменился |

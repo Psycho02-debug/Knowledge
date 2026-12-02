@@ -8469,7 +8469,9 @@
             .flashcard-flip-shell .flashcard-center-next-btn {
                 display: block;
                 position: absolute;
-                z-index: 2;
+                /* Выше рядов кнопок и значков (z-index 2): кружок, перенесённый
+                   на них, остаётся сверху и нажимается (v194). */
+                z-index: 3;
                 left: 50%;
                 bottom: calc(var(--fc-bottom) + var(--fc-nav-h) + var(--fc-dot-gap));
                 width: var(--fc-dot);
@@ -8481,8 +8483,25 @@
                 background: var(--gradient-primary);
                 box-shadow: var(--shadow-accent-lg);
                 cursor: pointer;
-                touch-action: manipulation;
+                /* v194: кружок тянут пальцем (§js-flashcard-dot) — none, чтобы
+                   жест не прокручивал карточку; быстрые нажатия подряд страницу
+                   по-прежнему не увеличивают. */
+                touch-action: none;
+                user-select: none;
+                -webkit-user-select: none;
+                -webkit-touch-callout: none;
                 -webkit-tap-highlight-color: transparent;
+            }
+
+            /* Кружок перетащили (v194): центр — в долях экрана (--pdot-x,
+               --pdot-y в разметке), как у круга фокуса практики; clamp держит
+               его на экране и после поворота. Оболочка — fixed на весь экран,
+               поэтому проценты здесь — доли экрана. */
+            .flashcard-flip-shell .flashcard-center-next-btn.is-placed {
+                left: clamp(0px, calc(var(--pdot-x, 0.5) * 100% - var(--fc-dot) / 2), calc(100% - var(--fc-dot)));
+                top: clamp(0px, calc(var(--pdot-y, 0.7) * 100% - var(--fc-dot) / 2), calc(100% - var(--fc-dot)));
+                bottom: auto;
+                margin-left: 0;
             }
 
             .flashcard-flip-shell .flashcard-center-next-btn:active {
@@ -10573,7 +10592,11 @@
             practiceSizeControlOpen: false,
             // Круг фокуса на полотне практики (v192): включён ли, центр в долях
             // экрана и диаметр в px. localStorage 'practiceDot', см. §js-practice-dot.
-            practiceDot: getDefaultPracticeDot()
+            practiceDot: getDefaultPracticeDot(),
+            // Куда перетащили круглую «Дальше» «Карточек» (v194): центр в долях
+            // экрана или null — на своём месте. localStorage 'flashcardDot',
+            // см. §js-flashcard-dot.
+            flashcardDot: null
         };
         
         let serverVersion = null;
@@ -14420,8 +14443,8 @@
                             <div class="flashcard-study-text${getFlashcardTextLengthClass(study.flipped ? card.back : card.front)}">${escapeHtml(study.flipped ? card.back : card.front)}</div>
                             ${card.image ? `<img class="flashcard-study-image" src="${card.image}" loading="lazy" decoding="async" alt="">` : ''}
                         </button>
-                        <!-- Круглая «Дальше» по центру под словом; видна только в книжной (§css-flashcards-portrait). -->
-                        <button class="flashcard-center-next-btn" onclick="stepFlashcard(1)" aria-label="${study.current === study.order.length - 1 ? 'Завершить' : 'Дальше'}" title="Дальше"></button>
+                        <!-- Круглая «Дальше» по центру под словом, тянется в любое место (§js-flashcard-dot); видна только в книжной (§css-flashcards-portrait). -->
+                        ${renderFlashcardDot(study.current === study.order.length - 1 ? 'Завершить' : 'Дальше')}
                         <!-- Переворот — тапом по карточке или кнопкой «Открыть» (первая в ряду: Открыть · Назад · Дальше; в «Только сложные» под «Назад» — «Суперсложные»). -->
                         <div class="flashcard-study-buttons flashcard-nav-buttons">
                             <button class="module-action-btn flashcard-flip-btn" onclick="flipFlashcard()">${study.flipped ? 'Скрыть' : 'Открыть'}</button>
@@ -15398,6 +15421,7 @@
             const size = clampPracticeDotSize(state.practiceDot.size);
             const center = getPracticeDotCenter(size);
             practiceDotGesture = {
+                kind: 'practice',
                 el,
                 pointerId: event.pointerId,
                 mode: 'tap',
@@ -15428,6 +15452,9 @@
             const h = window.innerHeight;
             g.cx = Math.max(g.size / 2, Math.min(w - g.size / 2, g.startCx + dx));
             g.cy = Math.max(g.size / 2, Math.min(h - g.size / 2, g.startCy + dy));
+            // Круглая «Дальше» «Карточек» до первого переноса стоит по своим
+            // left/bottom — класс переводит её на --pdot-x/--pdot-y.
+            if (g.kind === 'flashcard') g.el.classList.add('is-placed');
             g.el.style.setProperty('--pdot-x', String(g.cx / w));
             g.el.style.setProperty('--pdot-y', String(g.cy / h));
         }
@@ -15439,6 +15466,10 @@
             window.removeEventListener('pointerup', practiceDotPointerUp);
             window.removeEventListener('pointercancel', practiceDotPointerUp);
             practiceDotGesture = null;
+            if (g.kind === 'flashcard') {
+                finishFlashcardDotGesture(g, event);
+                return;
+            }
             if (g.mode === 'tap') {
                 if (event.type === 'pointerup' && !g.el.classList.contains('is-disabled')) {
                     focusNextPracticeWord();
@@ -15451,6 +15482,97 @@
             state.practiceDot.y = Math.round(Math.max(0, Math.min(1, g.cy / h)) * 10000) / 10000;
             savePracticeDot();
             render();
+        }
+
+        // §js-flashcard-dot — круглая «Дальше» «Карточек» тянется (v194)
+        // По просьбе пользователя: зелёный кружок «Карточек» (v190, то же, что
+        // «Дальше», вместе с «2×» и «⏱») можно, как круг фокуса практики,
+        // перетащить в любое место экрана карточки. Нажатие — stepFlashcard(1),
+        // сдвиг пальца больше PRACTICE_DOT_TAP_SLOP — перенос. Жест общий с
+        // кругом практики (practiceDotGesture, kind: 'flashcard'). Пока кружок
+        // не трогали, он стоит на своём месте (CSS §css-flashcards-portrait);
+        // после переноса центр в долях экрана — state.flashcardDot,
+        // localStorage 'flashcardDot', одно на все папки. Размер прежний,
+        // 72px (--fc-dot). Виден кружок только в книжной.
+        function loadFlashcardDot() {
+            state.flashcardDot = null;
+            try {
+                const saved = JSON.parse(localStorage.getItem('flashcardDot') || 'null');
+                if (saved && Number.isFinite(saved.x) && Number.isFinite(saved.y)) {
+                    state.flashcardDot = {
+                        x: Math.max(0, Math.min(1, saved.x)),
+                        y: Math.max(0, Math.min(1, saved.y))
+                    };
+                }
+            } catch (e) {
+                // Хранилище недоступно или запись испорчена — кружок на своём месте.
+            }
+        }
+
+        function saveFlashcardDot() {
+            try {
+                if (state.flashcardDot) localStorage.setItem('flashcardDot', JSON.stringify(state.flashcardDot));
+                else localStorage.removeItem('flashcardDot');
+            } catch (e) {
+                // Нет места — положение просто не запомнится.
+            }
+        }
+
+        function renderFlashcardDot(label) {
+            const dot = state.flashcardDot;
+            const placed = dot ? ` is-placed" style="--pdot-x: ${dot.x}; --pdot-y: ${dot.y}` : '';
+            return `<button class="flashcard-center-next-btn${placed}" onpointerdown="flashcardDotPointerDown(event)" onclick="flashcardDotClick(event)" aria-label="${label}" title="${label} (тянуть — переместить)"></button>`;
+        }
+
+        function flashcardDotPointerDown(event) {
+            const el = event.currentTarget;
+            if (!el || practiceDotGesture) return;
+            // Без выделения, выноски iOS и «мышиных» событий после касания.
+            event.preventDefault();
+            // Центр и размер — по самому кружку: до первого переноса его место
+            // задаёт CSS. offsetWidth не учитывает сжатие :active.
+            const rect = el.getBoundingClientRect();
+            const size = el.offsetWidth || 72;
+            const cx = rect.left + rect.width / 2;
+            const cy = rect.top + rect.height / 2;
+            practiceDotGesture = {
+                kind: 'flashcard',
+                el,
+                pointerId: event.pointerId,
+                mode: 'tap',
+                startX: event.clientX,
+                startY: event.clientY,
+                startCx: cx,
+                startCy: cy,
+                cx,
+                cy,
+                size
+            };
+            window.addEventListener('pointermove', practiceDotPointerMove, { passive: false });
+            window.addEventListener('pointerup', practiceDotPointerUp);
+            window.addEventListener('pointercancel', practiceDotPointerUp);
+        }
+
+        function finishFlashcardDotGesture(g, event) {
+            if (g.mode === 'tap') {
+                if (event.type === 'pointerup') stepFlashcard(1);
+                return;
+            }
+            const w = window.innerWidth;
+            const h = window.innerHeight;
+            state.flashcardDot = {
+                x: Math.round(Math.max(0, Math.min(1, g.cx / w)) * 10000) / 10000,
+                y: Math.round(Math.max(0, Math.min(1, g.cy / h)) * 10000) / 10000
+            };
+            saveFlashcardDot();
+            render();
+        }
+
+        // Касание и мышь обрабатывает жест (pointerup); здесь — только нажатие
+        // с клавиатуры (Enter/пробел на кружке, detail === 0), иначе после
+        // касания «Дальше» сработала бы дважды.
+        function flashcardDotClick(event) {
+            if (event.detail === 0) stepFlashcard(1);
         }
 
         // §js-practice-lines — строки, «Строка по кругу»
@@ -23702,6 +23824,7 @@
         loadFlashcardAutoReveal();
         loadFlashcardDoubleTap();
         loadPracticeDot();
+        loadFlashcardDot();
         // §js-startup — запуск, диспетчер клавиатуры, loadData
         // Остатки автоматической озвучки (до v138): выбор голоса и скорости.
         // Кэш скачанных нейроголосов удаляет service worker при обновлении.
