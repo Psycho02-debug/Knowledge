@@ -5655,6 +5655,12 @@
             min-width: 180px;
         }
 
+        /* Круглая «Дальше» посреди экрана «Карточек» — только в книжной
+           (§css-flashcards-portrait); на боку «Дальше» и так у большого пальца. */
+        .flashcard-center-next-btn {
+            display: none;
+        }
+
         /* «Назад» и «Дальше» под карточкой режима «Карточки» — чуть дальше от неё,
            чем общий отступ 16px: целясь в «Дальше», палец задевал нижний край
            карточки, и вместо следующего слова открывалась оборотная сторона. */
@@ -8199,6 +8205,10 @@
                 --fc-bottom: calc(var(--safe-bottom) + 12px);
                 --fc-row: 40px;
                 --fc-nav-h: 54px;
+                /* Круглая «Дальше»: 72px ≈ 1,2 см, низ — на 110px (≈ 1,8 см) выше
+                   ряда кнопок: примерно посередине между словом и рядом. */
+                --fc-dot: 72px;
+                --fc-dot-gap: 110px;
                 position: fixed;
                 inset: 0;
                 max-width: none;
@@ -8364,8 +8374,47 @@
                 overscroll-behavior: contain;
             }
 
+            .flashcard-flip-shell .flashcard-study-layout:has(.flashcard-superhard-btn) {
+                --fc-dot-gap: 140px;
+            }
+
             .flashcard-flip-shell .flashcard-study-layout:has(.flashcard-superhard-btn) .flashcard-study-card {
                 padding-bottom: calc(var(--fc-bottom) + var(--fc-nav-h) + 54px);
+            }
+
+            /* Короткое слово (до 40 букв, .flashcard-study-text без is-long) стоит
+               по центру и до круглой «Дальше» не достаёт. Длинный текст и картинка
+               держатся выше кружка — иначе он закрыл бы строки. */
+            .flashcard-flip-shell .flashcard-study-layout .flashcard-study-card:has(.is-long, .is-very-long, .flashcard-study-image) {
+                padding-bottom: calc(var(--fc-bottom) + var(--fc-nav-h) + var(--fc-dot-gap) + var(--fc-dot) + 16px);
+            }
+
+            /* Круглая «Дальше» (по просьбе пользователя): зелёный кружок по
+               центру под словом — нажимать, не дотягиваясь до нижнего ряда.
+               Тот же stepFlashcard(1), что у «Дальше», вместе с «2×» и «⏱».
+               touch-action: manipulation — быстрые нажатия подряд не
+               увеличивают страницу на iPhone. */
+            .flashcard-flip-shell .flashcard-center-next-btn {
+                display: block;
+                position: absolute;
+                z-index: 2;
+                left: 50%;
+                bottom: calc(var(--fc-bottom) + var(--fc-nav-h) + var(--fc-dot-gap));
+                width: var(--fc-dot);
+                height: var(--fc-dot);
+                margin-left: calc(var(--fc-dot) / -2);
+                padding: 0;
+                border: none;
+                border-radius: 50%;
+                background: var(--gradient-primary);
+                box-shadow: var(--shadow-accent-lg);
+                cursor: pointer;
+                touch-action: manipulation;
+                -webkit-tap-highlight-color: transparent;
+            }
+
+            .flashcard-flip-shell .flashcard-center-next-btn:active {
+                transform: scale(0.94);
             }
 
             .flashcard-flip-shell .flashcard-study-card > :first-child {
@@ -14296,6 +14345,8 @@
                             <div class="flashcard-study-text${getFlashcardTextLengthClass(study.flipped ? card.back : card.front)}">${escapeHtml(study.flipped ? card.back : card.front)}</div>
                             ${card.image ? `<img class="flashcard-study-image" src="${card.image}" loading="lazy" decoding="async" alt="">` : ''}
                         </button>
+                        <!-- Круглая «Дальше» по центру под словом; видна только в книжной (§css-flashcards-portrait). -->
+                        <button class="flashcard-center-next-btn" onclick="stepFlashcard(1)" aria-label="${study.current === study.order.length - 1 ? 'Завершить' : 'Дальше'}" title="Дальше"></button>
                         <!-- Переворот — тапом по карточке или кнопкой «Открыть» (первая в ряду: Открыть · Назад · Дальше; в «Только сложные» под «Назад» — «Суперсложные»). -->
                         <div class="flashcard-study-buttons flashcard-nav-buttons">
                             <button class="module-action-btn flashcard-flip-btn" onclick="flipFlashcard()">${study.flipped ? 'Скрыть' : 'Открыть'}</button>
