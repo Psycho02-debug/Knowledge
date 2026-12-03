@@ -118,6 +118,19 @@
         }
 
         /* §css-base — body, шапка .header, .container */
+        /* Переменные, которые пишутся на контейнер с тысячами потомков, читает
+           только сам этот контейнер. Обычная CSS-переменная наследуется, и смена
+           её значения заставляет браузер пересчитать стили каждого потомка: на
+           тексте в 150 строк это 3–4 мс на одну запись (v199). Ненаследуемая
+           переменная пересчитывает один элемент. syntax '*' без initial-value —
+           как у обычной переменной: незаданная пуста, и запасное значение в
+           var(--x, запас) работает по-прежнему. Safari до 16.4 правило не знает
+           и просто наследует — работает так же, только медленнее. */
+        @property --text-anchor-top { syntax: '*'; inherits: false; }
+        @property --dock-space { syntax: '*'; inherits: false; }
+        @property --type-keyboard-inset { syntax: '*'; inherits: false; }
+        @property --type-text-max-height { syntax: '*'; inherits: false; }
+
         body {
             font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
             background: var(--bg-primary);
@@ -930,10 +943,11 @@
         }
 
         /* Отступ под нижней панелью по её настоящей высоте (syncDockSpacing).
-           Переменная стоит на #app, который патч DOM не трогает; селектор с id
+           Переменная стоит на самом контейнере и приходит в его разметке
+           (getDockSpaceStyle), поэтому патч DOM её не снимает; селектор с id
            сильнее всех правил отступа ниже, как раньше инлайновый style. */
-        #app[style*="--dock-space"] .container.practice-shell,
-        #app[style*="--dock-space"] .container.edit-shell {
+        #app .container.practice-shell[style*="--dock-space"],
+        #app .container.edit-shell[style*="--dock-space"] {
             padding-bottom: var(--dock-space);
         }
 
@@ -11519,7 +11533,7 @@
 
             // Строго после восстановления прокрутки: ограничение высоты текста само
             // подкручивает экран к полю ввода, и возврат позиции отменил бы это.
-            if (state.view === 'type') syncTypeTextClamp();
+            if (state.view === 'type') syncTypeTextClamp(isSameScreenUpdate && scrollBeforeRender > 0);
             if (state.view === 'practice' && state.mode === 'game') syncGameTypeFocus();
         }
 
@@ -11528,26 +11542,40 @@
         // появляется кнопка фокуса и ползунок размера, у панели выбора — блок
         // «Выбрано: N». Раньше отступ был фиксированным, и часть текста
         // оставалась под панелью навсегда — её нельзя было доскроллить.
-        // Отступ — переменная --dock-space на #app, а не style контейнера (v165).
-        // Контейнер текста приходит из разметки без style, и патч DOM на КАЖДОЙ
-        // перерисовке снимал записанный сюда отступ, а эта функция тут же
-        // записывала его снова: две записи стиля на касание заставляли браузер
-        // заново пересчитывать стили и раскладку всего текста (150 строк —
-        // ≈1.4 мс), и выигрыш блоков строк (v162) пропадал. #app патч не
-        // трогает — переменная живёт, пока высота панели та же. Правило в
-        // стилях: #app[style*="--dock-space"] .container.practice-shell.
+        // Отступ — переменная --dock-space в style самого контейнера текста, и
+        // значение приходит в его разметке (getDockSpaceStyle): патч DOM видит
+        // тот же атрибут и ничего не трогает. До v165 разметка шла без style,
+        // патч на КАЖДОЙ перерисовке снимал записанный отступ, а эта функция
+        // тут же писала его снова — две записи стиля на касание. В v165–v198
+        // переменная стояла на #app, но она наследуется, и запись при входе в
+        // практику пересчитывала стили всего текста (150 строк — ≈3 мс). Теперь
+        // переменная ненаследуемая (@property в §css-base) и стоит на том
+        // элементе, который её читает. Значение живёт, пока открыта практика
+        // или «Выбор», как раньше на #app: на другом экране оно сбрасывается,
+        // и вход рисуется с отступом из стилей — до первого замера раскладка
+        // (и поджатие прокрутки) та же, что прежде. Правило в стилях:
+        // #app .container.practice-shell[style*="--dock-space"].
+        let dockSpaceValue = '';
+
+        function getDockSpaceStyle() {
+            return dockSpaceValue ? ' style="--dock-space: ' + dockSpaceValue + ';"' : '';
+        }
+
         function syncDockSpacing() {
-            const app = document.getElementById('app');
-            if (!app) return;
             const shell = document.querySelector('.container.practice-shell, .container.edit-shell');
-            const dock = shell ? document.querySelector('.practice-dock, .edit-dock') : null;
-            // Нет контейнера или панели — отступ из стилей, переменную убираем.
+            if (!shell) {
+                dockSpaceValue = '';
+                return;
+            }
+            const dock = document.querySelector('.practice-dock, .edit-dock');
+            // Нет панели — отступ из стилей, переменную убираем.
             // Запись стиля инвалидирует вёрстку, даже когда значение то же самое,
             // поэтому сравниваем и пишем только при реальном отличии.
             const next = dock ? (dock.offsetHeight + 16) + 'px' : '';
-            if (app.style.getPropertyValue('--dock-space') === next) return;
-            if (next) app.style.setProperty('--dock-space', next);
-            else app.style.removeProperty('--dock-space');
+            dockSpaceValue = next;
+            if (shell.style.getPropertyValue('--dock-space') === next) return;
+            if (next) shell.style.setProperty('--dock-space', next);
+            else shell.style.removeProperty('--dock-space');
         }
 
         // §js-type — «Вписать», каскад появления
@@ -11711,7 +11739,7 @@
 
             return withTextLines(`
                 ${getTermNavHeader(text)}
-                <div class="container type-shell">
+                <div class="container type-shell${getTypeShellClamp()}">
                     ${modeButtons}
                     <div class="practice-mode-toggle">
                         <button class="practice-mode-btn ${state.typeDisplayMode === 'default' ? 'active' : ''}" onclick="setTypeDisplayMode('default')">???</button>
@@ -11719,7 +11747,7 @@
                         <button class="practice-mode-btn ${state.typeDisplayMode === 'hints' ? 'active' : ''}" onclick="setTypeDisplayMode('hints')">?</button>
                     </div>
                     <div class="type-card">
-                    <div class="text-display">${TEXT_LINES_SLOT}</div>
+                    <div class="text-display${getTypeDisplayClamp()}">${TEXT_LINES_SLOT}</div>
                     <div class="type-progress-track"><div class="type-progress-fill" style="transform:scaleX(${hiddenSorted.length ? (solvedCount / hiddenSorted.length).toFixed(4) : 0})"></div></div>
                     <div class="type-input-wrap active">
                         <div class="type-input-label">
@@ -12084,7 +12112,59 @@
             }
         }
 
-        function syncTypeTextClamp() {
+        // Ограничение текста при открытой клавиатуре — в разметке экрана
+        // (getTypeShellClamp / getTypeDisplayClamp), а не только в живом DOM:
+        // раньше патч на каждой перерисовке снимал классы и переменные, которых
+        // нет в разметке, а эта функция тут же ставила их обратно — четыре записи
+        // и полная раскладка текста без ограничения на каждое вписанное слово
+        // (150 строк: 9 мс вместо 0.9 мс, v199).
+        let typeClampInset = '';
+        let typeClampMaxHeight = '';
+
+        // Клавиатура закрылась, а событие resize не пришло — прошлые значения в
+        // разметку не берём, их снимет syncTypeTextClamp.
+        function isTypeKeyboardOpenNow() {
+            const vv = window.visualViewport;
+            return !!vv && (window.innerHeight - vv.height) > TYPE_KEYBOARD_MIN_SHRINK;
+        }
+
+        function getTypeShellClamp() {
+            return typeClampInset && isTypeKeyboardOpenNow()
+                ? ' type-keyboard-open" style="--type-keyboard-inset: ' + typeClampInset + ';'
+                : '';
+        }
+
+        function getTypeDisplayClamp() {
+            return typeClampMaxHeight && isTypeKeyboardOpenNow()
+                ? ' type-text-clamped" style="--type-text-max-height: ' + typeClampMaxHeight + ';'
+                : '';
+        }
+
+        // Раньше патч на миг снимал ограничение, и у этого было видимое
+        // следствие, которое сохраняем: при обновлении того же экрана
+        // renderScreen читал window.scrollY, и браузер раскладывал страницу без
+        // запаса под клавиатуру и без ограничения текста — если страница была
+        // прокручена ниже, чем такая раскладка позволяет, прокрутка
+        // поджималась. clampLikeBefore — это тот случай (прокрутка самого
+        // текста при этом сохранялась — сверено). Высоту такой раскладки считаем из нынешней (запас и
+        //    скрытая часть текста известны); только если прокрутка у самого её
+        //    края, где счёт может ошибиться на пиксель округления, повторяем
+        //    старую раскладку по-настоящему. Так бывает на коротких текстах —
+        //    их раскладка дешёвая; на длинных текстах прокрутке до края далеко.
+        function emulateTypeClampScroll(shell, display) {
+            const root = document.scrollingElement || document.documentElement;
+            const inset = parseFloat(shell.style.getPropertyValue('--type-keyboard-inset')) || 0;
+            const unclampedExtra = display.scrollHeight - display.clientHeight;
+            const maxScroll = root.scrollHeight - inset + unclampedExtra - window.innerHeight;
+            if (window.scrollY <= maxScroll - 2) return;
+            shell.classList.remove('type-keyboard-open');
+            display.classList.remove('type-text-clamped');
+            void window.scrollY;
+            shell.classList.add('type-keyboard-open');
+            display.classList.add('type-text-clamped');
+        }
+
+        function syncTypeTextClamp(clampLikeBefore) {
             if (state.view !== 'type') return;
             const display = document.querySelector('.type-shell .text-display');
             if (!display) return;
@@ -12097,6 +12177,8 @@
             if (!wrap || !keyboardOpen) {
                 // На компьютере и при закрытой клавиатуре ограничивать нечего:
                 // текст прокручивается вместе со страницей, как везде.
+                typeClampInset = '';
+                typeClampMaxHeight = '';
                 if (display.classList.contains('type-text-clamped')) {
                     display.classList.remove('type-text-clamped');
                     display.style.removeProperty('--type-text-max-height');
@@ -12107,22 +12189,28 @@
                 }
                 return;
             }
+            if (shell && clampLikeBefore && shell.classList.contains('type-keyboard-open') &&
+                display.classList.contains('type-text-clamped')) {
+                emulateTypeClampScroll(shell, display);
+            }
             if (shell) {
                 const inset = Math.round(window.innerHeight - vv.height) + 'px';
+                typeClampInset = inset;
                 if (shell.style.getPropertyValue('--type-keyboard-inset') !== inset) {
                     shell.style.setProperty('--type-keyboard-inset', inset);
                 }
-                shell.classList.add('type-keyboard-open');
+                if (!shell.classList.contains('type-keyboard-open')) shell.classList.add('type-keyboard-open');
             }
             const available = Math.max(
                 TYPE_TEXT_MIN_HEIGHT,
                 Math.round(vv.height - wrap.getBoundingClientRect().height - 40)
             );
             const next = available + 'px';
+            typeClampMaxHeight = next;
             if (display.style.getPropertyValue('--type-text-max-height') !== next) {
                 display.style.setProperty('--type-text-max-height', next);
             }
-            display.classList.add('type-text-clamped');
+            if (!display.classList.contains('type-text-clamped')) display.classList.add('type-text-clamped');
             scrollTypeInputIntoView(wrap);
             scrollTypeCurrentWordIntoView(display);
         }
@@ -16103,7 +16191,7 @@
                                     <button class="term-edit-btn study-tool-btn" onclick="copyProcessedMaterial()" ${hiddenCount ? '' : 'disabled'} title="Скопировать материал" aria-label="Скопировать материал">${STUDY_ICON_COPY}</button>`);
                 return withTextLines(`
                     ${editHeader}
-                    <div class="container study-canvas edit-shell">
+                    <div class="container study-canvas edit-shell"${getDockSpaceStyle()}>
                         ${imageHtml}
                         ${canvasText}
                     </div>
@@ -16148,7 +16236,7 @@
                                 ${toolHint}`);
             return withTextLines(`
                 ${practiceHeader}
-                <div class="container study-canvas practice-shell">
+                <div class="container study-canvas practice-shell"${getDockSpaceStyle()}>
                     ${imageHtml}
                     ${canvasText}
                 </div>

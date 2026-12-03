@@ -56,7 +56,7 @@
 
 ### Док практики — что где (v173)
 
-Нижняя панель полотна изучения. Разметка — в конце `renderPracticeView` (`<div class="practice-dock study-dock…">`), стили — блок полотна после `.practice-dock.study-dock {` (`grep -n "study-dock" index.html`; альбомные правила — внутри `@media (orientation: landscape) and (max-height: 560px)` того же блока). Высоту дока меряет `syncDockSpacing` → `--dock-space` на `#app`: поднимая или удлиняя док, отступ текста править не нужно.
+Нижняя панель полотна изучения. Разметка — в конце `renderPracticeView` (`<div class="practice-dock study-dock…">`), стили — блок полотна после `.practice-dock.study-dock {` (`grep -n "study-dock" index.html`; альбомные правила — внутри `@media (orientation: landscape) and (max-height: 560px)` того же блока). Высоту дока меряет `syncDockSpacing` → `--dock-space` на контейнере текста (в его разметке, `getDockSpaceStyle`): поднимая или удлиняя док, отступ текста править не нужно.
 
 Сверху вниз, книжная ориентация:
 
