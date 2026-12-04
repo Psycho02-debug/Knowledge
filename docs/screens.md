@@ -1,7 +1,7 @@
 # Карта экранов
 
 > **Когда читать:** первым делом при любой просьбе про то, что пользователь видит. Одна строка — один экран: как его называет пользователь, что это в коде, какая функция рисует, где стили, как открыть для проверки и где подробности.  
-> **Версия:** v198 (2026-12-02).  
+> **Версия:** v200 (2026-12-04).  
 > **Связано:** [design.md](design.md) — общий облик и образцы экранов, [requests.md](requests.md) — что делать с типичными просьбами · наверх: [CLAUDE.md](../CLAUDE.md)
 
 ## Как пользоваться
@@ -36,6 +36,7 @@
 | «вопросы к словам», «подсказки» | `practiceMode = 'hints'` | то же | + `§css-hints` | `hints` | то же |
 | «строка по кругу», «изучение терминов по строкам», «изучение терминов» | `practiceMode = 'circle'` (`isPracticeCircleMode()`) | то же | `§css-study-canvas`, `§css-study-canvas-landscape` | `circle` | [practice.md](practice.md), «Строка по кругу» |
 | «кнопки внизу», «нижняя панель» на практике или в выборе | док `.practice-dock.study-dock` | `renderPracticeView` | `§css-study-canvas`, `§css-practice` | `circle`, `edit` | [practice.md](practice.md), «Док практики» |
+| «перетащить кнопку внизу», «переставить кнопки» на практике | кнопки дока с `data-dock-id`, сброс — «↺ На место» в «Aa» | `getDockButtonAttrs`, `§js-dock-drag` | `§css-study-canvas` | `practice`, `circle` | [practice.md](practice.md), «Кнопки дока тянутся зажатием» |
 | «круг», «круг фокуса» на практике | `.practice-dot`, значок `.study-tool-dot` | `renderPracticeDot`, `§js-practice-dot` | `§css-study-canvas` | `practice`, `circle` | [practice.md](practice.md), «Круг фокуса» |
 | «значки сверху» на практике | `.study-canvas-header`, ряд `.study-tools` | то же | `§css-study-canvas` | `circle` | [practice.md](practice.md), «Полотно изучения» |
 | «вписать» | `view = 'type'` | `renderTypeView` | `§css-type-copy` (побеждает) и `§css-type` | `type` | [modes.md](modes.md), «Вписать» |

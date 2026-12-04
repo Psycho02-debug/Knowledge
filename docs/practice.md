@@ -1,7 +1,7 @@
 # Выбор слов и практика
 
 > **Когда читать:** правка «Выбора» (скрытие слов), практики (раскрытие, фокус, подсказка, сложные слова) и «Строки по кругу».  
-> **Версия:** v193 (2026-12-02). Место в коде — метка `§…` или имя функции (`grep -n "§css-…\|function имя(" index.html`).  
+> **Версия:** v200 (2026-12-04). Место в коде — метка `§…` или имя функции (`grep -n "§css-…\|function имя(" index.html`).  
 > **Связано:** [rendering.md](rendering.md) — чипы и «текст не скачет», [input.md](input.md) — клавиши практики, [data.md](data.md) — индексы слов · наверх: [CLAUDE.md](../CLAUDE.md), [ARCHITECTURE.md](../ARCHITECTURE.md)
 
 ## Выбор и скрытие слов (`mode = 'edit'`)
@@ -53,6 +53,17 @@
 - Жест — `onpointerdown="practiceDotPointerDown(event)"`; `pointermove`/`pointerup`/`pointercancel` вешаются на `window` только на время жеста. Сдвиг меньше 8px (`PRACTICE_DOT_TAP_SLOP`) — нажатие → `focusNextPracticeWord()`; больше — перенос. Второй палец ничего не делает. Ручку на краю и щипок (v192) по просьбе пользователя убрали в v193: размер меняют не жестом, а в шапке.
 - **Размер** — второй ползунок в панели «Aa» (`.study-size-pop`, под верхним рядом): `renderPracticeDotSizeRow()` рисует его только в практике и только при включённом круге. 48–220px шагом 4 (`PRACTICE_DOT_MIN/MAX/STEP`), подпись — в сантиметрах (`formatPracticeDotSize`, 60px = 1 см). `oninput` → `setPracticeDotSize` (только `el.style` круга и подпись), `onchange` → `commitPracticeDotSize` (`savePracticeDot()` и `render()`). Панель `.study-size-pop` с v193 — обёртка над рядами `.practice-textsize-row`, а не сам ряд.
 - Во время жеста и пока тянут ползунок значения пишутся в `el.style` круга; в конце — в `state.practiceDot` `{enabled, x, y, size}`, `savePracticeDot()` (`localStorage 'practiceDot'`) и `render()`, который пишет те же числа в разметку. `touch-action: none` — круг не прокручивает текст, а быстрые нажатия не увеличивают страницу.
+
+### Кнопки дока тянутся зажатием (v200)
+
+По просьбе пользователя; раздел в коде — `§js-dock-drag`, стили — в `§css-study-canvas` после `.practice-dot.is-disabled`. Только практика (`mode = 'practice'`, все четыре вида); в «Выборе» у кнопок дока нет `data-dock-id` — они не двигаются.
+
+- Пять кнопок дока помечены `getDockButtonAttrs(id)`: `reveal` («Показать все слова» / «Открыть все слова» / «Готово»), `open` («Открыть слово» / «Выйти из фокуса»), `primary` (главная, и погашенная «Нет скрытых слов»), `prev`, `next`. Передвинутая получает `data-dock-moved` и `style="--dock-dx; --dock-dy"` в разметке; CSS сдвигает её свойством `translate` (не `transform` — `:active` по-прежнему сжимает), раскладка и высота дока не меняются, `syncDockSpacing` трогать не нужно. У передвинутой подложка `--bg-secondary` и тень: кнопки-контуры прозрачные и над текстом сливались бы с буквами.
+- Сдвиг хранится по раскладке — `getPracticeDockLayoutKey()`: `portrait`, `portrait-circle` (док «Строки по кругу» выше, `.study-dock-circle`), `landscape` (тот же запрос, что у альбомного блока стилей). `renderPracticeView` запоминает раскладку в `practiceDockLayoutRendered`; поворот на другую раскладку — `render()` из общего обработчика `resize`.
+- Жест: один делегированный `pointerdown` на `document` (фаза перехвата, ставится при запуске) → `practiceDockPointerDown`. Погашенные кнопки событий пальца в браузерах не получают, поэтому у них `pointer-events: none`, а кнопка под пальцем ищется по прямоугольнику (`findDisabledPracticeDockButtonAt`) — так тянется и погашенная. Таймер `DOCK_DRAG_HOLD_MS` = 450 мс, сдвиг больше `DOCK_DRAG_SLOP` = 10px до подъёма — жест отменяется (обычное нажатие). Подъём — класс `.is-dock-lifted` (`scale: 1.06`, тень), рамка переноса — `getPracticeDockSafeRect()`: безопасные зоны (`var(--safe-*)`, мерятся пустым блоком) и ниже шапки `.study-canvas-header` (у шапки z-index 100, у дока 90 — кнопка спряталась бы под шапку).
+- `pointermove`/`pointerup`/`pointercancel`/`contextmenu` и, после подъёма, `touchmove` (`preventDefault` — страница не едет) висят на `window` только на время жеста. `touch-action: none` у кнопок и у `.practice-dock-inner` практики — жест не обрывается прокруткой.
+- Конец: сдвиг — в `state.practiceDockOffsets[раскладка][id]`, `savePracticeDockOffsets()` (`localStorage 'practiceDockOffsets'`), `render()`. Ближе `DOCK_DRAG_SNAP` = 12px от своего места — запись удаляется. Поднятая кнопка не нажимается: `practiceDockClickCapture` (перехват `click` на `document`) глотает следующий click в течение 700 мс. Он же не пропускает нажатие сквозь погашенную передвинутую кнопку к слову под ней.
+- Сброс — строка «Кнопки внизу передвинуты · ↺ На место» в панели «Aa» (`renderPracticeDockResetRow`, только пока что-то передвинуто) → `resetPracticeDockOffsets()`.
 
 ### Док практики — что где (v173)
 

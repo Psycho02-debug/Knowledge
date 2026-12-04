@@ -1805,6 +1805,69 @@
             opacity: 0.35;
         }
 
+        /* Кнопки дока практики тянутся зажатием (v200, §js-dock-drag). Сдвиг —
+           translate от своего места (--dock-dx, --dock-dy в разметке): раскладка
+           и высота дока не меняются. translate, а не transform, — нажатие
+           (:active) по-прежнему сжимает кнопку. Без выделения текста и выноски
+           iOS при зажатии; touch-action: none — палец на доке не прокручивает
+           страницу и жест не обрывается. */
+        .study-dock .practice-dock-inner:has(> .practice-nav-arrows) {
+            touch-action: none;
+        }
+
+        .study-dock [data-dock-id] {
+            touch-action: none;
+            user-select: none;
+            -webkit-user-select: none;
+            -webkit-touch-callout: none;
+        }
+
+        /* Погашенная кнопка событий пальца не получает — нажатие ищется по её
+           прямоугольнику (findDisabledPracticeDockButtonAt). */
+        .study-dock [data-dock-id]:disabled {
+            pointer-events: none;
+        }
+
+        /* Над текстом прозрачная кнопка-контур («Открыть слово») сливалась бы
+           с буквами — у передвинутой подложка цвета полотна (под градиентом
+           главной и стрелок её не видно). */
+        .study-dock [data-dock-moved] {
+            position: relative;
+            z-index: 1;
+            translate: var(--dock-dx, 0px) var(--dock-dy, 0px);
+            background-color: var(--bg-secondary);
+            box-shadow: var(--shadow-sm);
+        }
+
+        .study-dock [data-dock-id].is-dock-lifted {
+            position: relative;
+            z-index: 2;
+            scale: 1.06;
+            box-shadow: var(--shadow-card);
+            opacity: 0.92;
+        }
+
+        .practice-dockreset-row {
+            justify-content: space-between;
+        }
+
+        .practice-dockreset-label {
+            font-size: 13px;
+            color: var(--text-secondary);
+        }
+
+        .practice-dockreset-btn {
+            border: none;
+            border-radius: 10px;
+            padding: 7px 12px;
+            font: inherit;
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--accent-primary);
+            background: var(--bg-badge);
+            cursor: pointer;
+        }
+
         .study-tool-btn.is-attention {
             color: #ec4899;
         }
@@ -10471,6 +10534,10 @@
             // Круг фокуса на полотне практики (v192): включён ли, центр в долях
             // экрана и диаметр в px. localStorage 'practiceDot', см. §js-practice-dot.
             practiceDot: getDefaultPracticeDot(),
+            // Куда перетащили кнопки дока практики (v200): сдвиг в px от своего
+            // места по раскладке и кнопке. localStorage 'practiceDockOffsets',
+            // см. §js-dock-drag.
+            practiceDockOffsets: {},
             // Куда перетащили круглую «Дальше» «Карточек» (v194): центр в долях
             // экрана или null — на своём месте. localStorage 'flashcardDot',
             // см. §js-flashcard-dot.
@@ -10730,8 +10797,11 @@
                 // Поворот экрана: ширина другая — положение текста в практике
                 // меряется заново. Смена одной только высоты (панель Safari
                 // прячется при прокрутке) его не трогает, иначе текст прыгал бы.
+                // Кнопки дока помнят сдвиг по раскладке (§js-dock-drag): на
+                // боку — свой.
                 if (state.view === 'practice' && state.mode === 'practice' &&
-                    practiceTextAnchor.key && practiceTextAnchor.key !== getPracticeTextAnchorKey()) {
+                    ((practiceTextAnchor.key && practiceTextAnchor.key !== getPracticeTextAnchorKey()) ||
+                        (practiceDockLayoutRendered && practiceDockLayoutRendered !== getPracticeDockLayoutKey()))) {
                     render();
                 }
             });
@@ -15118,6 +15188,280 @@
             render();
         }
 
+        // §js-dock-drag — кнопки дока практики тянутся зажатием (v200)
+        // По просьбе пользователя: любую кнопку нижней панели полотна практики
+        // («Показать все слова», «Открыть слово», «Фокус на следующем слове»,
+        // стрелки ‹ ›) можно зажать и перетащить в любое место экрана. Короткое
+        // нажатие работает как раньше; зажатие дольше DOCK_DRAG_HOLD_MS без
+        // сдвига пальца поднимает кнопку, дальше она едет за пальцем.
+        // Сдвиг — translate от своего места в доке, поэтому раскладка дока, его
+        // высота и отступ текста (syncDockSpacing) не меняются. Хранится по
+        // раскладке (getPracticeDockLayoutKey: книжная, книжная «Строки по
+        // кругу» — там док выше, альбомная) и по кнопке (data-dock-id) в
+        // localStorage 'practiceDockOffsets'; «↺ На место» в панели «Aa»
+        // возвращает все кнопки.
+        // Погашенные кнопки (disabled) не получают событий пальца, поэтому у них
+        // pointer-events: none, а нажатие ищется по прямоугольнику кнопки
+        // (findDisabledPracticeDockButtonAt): один делегированный pointerdown на
+        // document при старте. Таймер зажатия и pointermove/pointerup/touchmove
+        // живут только на время жеста. Во время жеста — el.style, в конце —
+        // state, запись и render(), который пишет тот же сдвиг в разметку.
+        const DOCK_DRAG_HOLD_MS = 450;
+        // Палец уехал дальше 10px до подъёма кнопки — это не зажатие.
+        const DOCK_DRAG_SLOP = 10;
+        // Ближе 12px к своему месту — кнопка встаёт на место.
+        const DOCK_DRAG_SNAP = 12;
+        const DOCK_LANDSCAPE_QUERY = window.matchMedia
+            ? window.matchMedia('(orientation: landscape) and (max-height: 560px)')
+            : null;
+        let dockDragGesture = null;
+        // После переноса браузер пришлёт click по кнопке — его глотаем.
+        let dockDragClickBlockUntil = 0;
+        // Раскладка, по которой нарисован док: поворот на другую — render().
+        let practiceDockLayoutRendered = null;
+
+        function loadPracticeDockOffsets() {
+            const result = {};
+            try {
+                const saved = JSON.parse(localStorage.getItem('practiceDockOffsets') || 'null');
+                if (saved && typeof saved === 'object') {
+                    Object.keys(saved).forEach(layout => {
+                        const buttons = saved[layout];
+                        if (!buttons || typeof buttons !== 'object') return;
+                        Object.keys(buttons).forEach(id => {
+                            const off = buttons[id];
+                            if (!off || !Number.isFinite(off.x) || !Number.isFinite(off.y)) return;
+                            if (!off.x && !off.y) return;
+                            if (!result[layout]) result[layout] = {};
+                            result[layout][id] = { x: Math.round(off.x), y: Math.round(off.y) };
+                        });
+                    });
+                }
+            } catch (e) {
+                // Хранилище недоступно или запись испорчена — кнопки на своих местах.
+            }
+            state.practiceDockOffsets = result;
+        }
+
+        function savePracticeDockOffsets() {
+            try {
+                localStorage.setItem('practiceDockOffsets', JSON.stringify(state.practiceDockOffsets || {}));
+            } catch (e) {
+                // Нет места — расстановка просто не запомнится.
+            }
+        }
+
+        function getPracticeDockLayoutKey() {
+            if (DOCK_LANDSCAPE_QUERY && DOCK_LANDSCAPE_QUERY.matches) return 'landscape';
+            return isPracticeCircleMode() ? 'portrait-circle' : 'portrait';
+        }
+
+        function hasPracticeDockOffsets() {
+            const all = state.practiceDockOffsets || {};
+            return Object.keys(all).some(layout => all[layout] && Object.keys(all[layout]).length > 0);
+        }
+
+        // Атрибуты кнопки дока: имя и, если её двигали, сдвиг в разметке.
+        // Раскладку запоминает renderPracticeView (practiceDockLayoutRendered).
+        function getDockButtonAttrs(id) {
+            const layout = (state.practiceDockOffsets || {})[practiceDockLayoutRendered];
+            const off = layout && layout[id];
+            if (!off || (!off.x && !off.y)) return ` data-dock-id="${id}"`;
+            return ` data-dock-id="${id}" data-dock-moved style="--dock-dx: ${off.x}px; --dock-dy: ${off.y}px"`;
+        }
+
+        function resetPracticeDockOffsets() {
+            state.practiceDockOffsets = {};
+            savePracticeDockOffsets();
+            render();
+        }
+
+        // Строка в панели «Aa»: есть передвинутые кнопки — их можно вернуть.
+        function renderPracticeDockResetRow() {
+            if (!hasPracticeDockOffsets()) return '';
+            return `<div class="practice-textsize-row practice-dockreset-row">
+                        <span class="practice-dockreset-label">Кнопки внизу передвинуты</span>
+                        <button class="practice-dockreset-btn" onclick="resetPracticeDockOffsets()" title="Вернуть все кнопки нижней панели на свои места">↺ На место</button>
+                    </div>`;
+        }
+
+        function isPracticeDockScreen() {
+            return state.view === 'practice' && state.mode === 'practice';
+        }
+
+        // Погашенная кнопка дока под точкой: сверху вниз, как их видно.
+        function findDisabledPracticeDockButtonAt(x, y) {
+            const buttons = document.querySelectorAll('.study-dock [data-dock-id]:disabled');
+            for (let i = buttons.length - 1; i >= 0; i--) {
+                const r = buttons[i].getBoundingClientRect();
+                if (x >= r.left && x <= r.right && y >= r.top && y <= r.bottom) return buttons[i];
+            }
+            return null;
+        }
+
+        function findPracticeDockButton(event) {
+            const t = event.target;
+            if (!t || !t.closest) return null;
+            const direct = t.closest('.study-dock [data-dock-id]');
+            if (direct) return direct;
+            // Погашенные кнопки прозрачны для пальца: нажатие приходит доку или
+            // тексту под передвинутой кнопкой. Окна, шапка и круг — не наши.
+            if (!t.closest('.study-dock, .study-canvas')) return null;
+            return findDisabledPracticeDockButtonAt(event.clientX, event.clientY);
+        }
+
+        function practiceDockPointerDown(event) {
+            if (dockDragGesture || !isPracticeDockScreen()) return;
+            if (event.pointerType === 'mouse' && event.button !== 0) return;
+            const el = findPracticeDockButton(event);
+            if (!el) return;
+            const id = el.getAttribute('data-dock-id');
+            const layout = practiceDockLayoutRendered || getPracticeDockLayoutKey();
+            const saved = ((state.practiceDockOffsets || {})[layout] || {})[id];
+            dockDragGesture = {
+                el,
+                id,
+                layout,
+                pointerId: event.pointerId,
+                startX: event.clientX,
+                startY: event.clientY,
+                baseX: saved ? saved.x : 0,
+                baseY: saved ? saved.y : 0,
+                x: saved ? saved.x : 0,
+                y: saved ? saved.y : 0,
+                lifted: false,
+                timer: setTimeout(liftPracticeDockButton, DOCK_DRAG_HOLD_MS)
+            };
+            window.addEventListener('pointermove', practiceDockPointerMove, { passive: false });
+            window.addEventListener('pointerup', practiceDockPointerUp);
+            window.addEventListener('pointercancel', practiceDockPointerUp);
+            window.addEventListener('contextmenu', preventPracticeDockDefault);
+        }
+
+        function preventPracticeDockDefault(event) {
+            event.preventDefault();
+        }
+
+        // Куда кнопку можно увезти: экран без выреза, часов и полоски «домой»
+        // (var(--safe-*) — мерить проще пустым блоком, чем разбирать env()) и
+        // ниже шапки: шапка лежит выше дока (100 против 90) и спрятала бы
+        // кнопку, а кнопка поверх шапки закрыла бы значки.
+        function getPracticeDockSafeRect() {
+            const probe = document.createElement('div');
+            probe.style.cssText = 'position:fixed;visibility:hidden;pointer-events:none;' +
+                'top:var(--safe-top);left:var(--safe-left);right:var(--safe-right);bottom:var(--safe-bottom)';
+            document.body.appendChild(probe);
+            const r = probe.getBoundingClientRect();
+            probe.remove();
+            const rect = r.width > 0 && r.height > 0
+                ? { left: r.left, top: r.top, right: r.right, bottom: r.bottom }
+                : { left: 0, top: 0, right: window.innerWidth, bottom: window.innerHeight };
+            const header = document.querySelector('.study-canvas-header');
+            if (header) rect.top = Math.max(rect.top, header.getBoundingClientRect().bottom);
+            return rect;
+        }
+
+        function liftPracticeDockButton() {
+            const g = dockDragGesture;
+            if (!g) return;
+            g.timer = null;
+            if (!g.el.isConnected) {
+                endPracticeDockGesture();
+                return;
+            }
+            g.lifted = true;
+            // Своё место кнопки — прямоугольник без нынешнего сдвига: по нему
+            // кнопку держим на экране.
+            const r = g.el.getBoundingClientRect();
+            g.homeLeft = r.left - g.baseX;
+            g.homeTop = r.top - g.baseY;
+            g.width = r.width;
+            g.height = r.height;
+            g.safe = getPracticeDockSafeRect();
+            g.el.classList.add('is-dock-lifted');
+            // Под передвинутой кнопкой может быть текст: страница не едет.
+            window.addEventListener('touchmove', preventPracticeDockDefault, { passive: false });
+            const selection = window.getSelection ? window.getSelection() : null;
+            if (selection && selection.removeAllRanges) selection.removeAllRanges();
+        }
+
+        function practiceDockPointerMove(event) {
+            const g = dockDragGesture;
+            if (!g || g.pointerId !== event.pointerId) return;
+            const dx = event.clientX - g.startX;
+            const dy = event.clientY - g.startY;
+            if (!g.lifted) {
+                // Палец поехал раньше подъёма — обычное нажатие или прокрутка.
+                if (Math.hypot(dx, dy) > DOCK_DRAG_SLOP) endPracticeDockGesture();
+                return;
+            }
+            event.preventDefault();
+            const safe = g.safe;
+            const x = g.baseX + dx;
+            const y = g.baseY + dy;
+            g.x = Math.round(Math.max(safe.left - g.homeLeft, Math.min(safe.right - g.width - g.homeLeft, x)));
+            g.y = Math.round(Math.max(safe.top - g.homeTop, Math.min(safe.bottom - g.height - g.homeTop, y)));
+            if (!g.el.hasAttribute('data-dock-moved')) g.el.setAttribute('data-dock-moved', '');
+            g.el.style.setProperty('--dock-dx', g.x + 'px');
+            g.el.style.setProperty('--dock-dy', g.y + 'px');
+        }
+
+        function endPracticeDockGesture() {
+            const g = dockDragGesture;
+            if (g && g.timer) clearTimeout(g.timer);
+            dockDragGesture = null;
+            window.removeEventListener('pointermove', practiceDockPointerMove);
+            window.removeEventListener('pointerup', practiceDockPointerUp);
+            window.removeEventListener('pointercancel', practiceDockPointerUp);
+            window.removeEventListener('contextmenu', preventPracticeDockDefault);
+            window.removeEventListener('touchmove', preventPracticeDockDefault);
+            return g;
+        }
+
+        function practiceDockPointerUp(event) {
+            const g = dockDragGesture;
+            if (!g || g.pointerId !== event.pointerId) return;
+            endPracticeDockGesture();
+            if (!g.lifted) return;
+            // Кнопку подняли — её нажатие не считается, даже без переноса.
+            dockDragClickBlockUntil = Date.now() + 700;
+            g.el.classList.remove('is-dock-lifted');
+            const all = state.practiceDockOffsets || (state.practiceDockOffsets = {});
+            const layout = all[g.layout] || (all[g.layout] = {});
+            if (Math.hypot(g.x, g.y) < DOCK_DRAG_SNAP) {
+                delete layout[g.id];
+                if (!Object.keys(layout).length) delete all[g.layout];
+            } else {
+                layout[g.id] = { x: g.x, y: g.y };
+            }
+            savePracticeDockOffsets();
+            render();
+        }
+
+        // Click после переноса не нажимает кнопку. Погашенная передвинутая
+        // кнопка над текстом не пропускает нажатие к слову под ней.
+        function practiceDockClickCapture(event) {
+            if (dockDragClickBlockUntil) {
+                const block = Date.now() < dockDragClickBlockUntil;
+                dockDragClickBlockUntil = 0;
+                if (block) {
+                    event.preventDefault();
+                    event.stopPropagation();
+                    return;
+                }
+            }
+            if (!isPracticeDockScreen()) return;
+            const t = event.target;
+            if (!t || !t.closest || !t.closest('.study-canvas')) return;
+            if (findDisabledPracticeDockButtonAt(event.clientX, event.clientY)) {
+                event.preventDefault();
+                event.stopPropagation();
+            }
+        }
+
+        document.addEventListener('pointerdown', practiceDockPointerDown, true);
+        document.addEventListener('click', practiceDockClickCapture, true);
+
         // §js-flashcard-dot — круглая «Дальше» «Карточек» тянется (v194)
         // По просьбе пользователя: зелёный кружок «Карточек» (v190, то же, что
         // «Дальше», вместе с «2×» и «⏱») можно, как круг фокуса практики,
@@ -16109,15 +16453,18 @@
             // пробел и Return). «Следующей строки ›» здесь больше нет: пользователь
             // попросил убрать её — строки листают стрелки ‹ › под главной кнопкой.
             const showAssistRow = hasHiddenWords || isCircle;
+            // Кнопки дока тянутся зажатием (v200, §js-dock-drag): сдвиг — по
+            // раскладке, в которой док сейчас нарисован.
+            if (isPracticeLayout) practiceDockLayoutRendered = getPracticeDockLayoutKey();
             // Всё открыто, а фокус ещё горит — «Открыть слово» бесполезна, на её
             // месте кнопка, которая снимает фокус.
             const canLeaveFocus = isPracticeLayout && !circlePicking && unrevealedCount === 0 &&
                 isPracticeFocusModeEnabled() && state.practiceFocusEnabled;
             const openWordButton = canLeaveFocus
-                ? `<button class="practice-skip-btn practice-hint-btn" onclick="leavePracticeFocus()" title="Выключить фокус: все слова уже открыты">Выйти из фокуса</button>`
+                ? `<button class="practice-skip-btn practice-hint-btn"${getDockButtonAttrs('open')} onclick="leavePracticeFocus()" title="Выключить фокус: все слова уже открыты">Выйти из фокуса</button>`
                 : isCircle
-                ? `<button class="practice-skip-btn practice-hint-btn" onclick="practiceCircleStep()" ${canOpenNext && !circlePicking ? '' : 'disabled'} title="Открыть следующее скрытое слово строки по порядку; с фокусом — все скрытые слова до слова под фокусом (пробел, Return)">Открыть слово</button>`
-                : `<button class="practice-skip-btn practice-hint-btn" onclick="revealNextHiddenWordInOrder()" ${canOpenNext ? '' : 'disabled'} title="Открыть следующее скрытое слово по порядку; с фокусом — все скрытые слова до слова под фокусом (Return)">Открыть слово</button>`;
+                ? `<button class="practice-skip-btn practice-hint-btn"${getDockButtonAttrs('open')} onclick="practiceCircleStep()" ${canOpenNext && !circlePicking ? '' : 'disabled'} title="Открыть следующее скрытое слово строки по порядку; с фокусом — все скрытые слова до слова под фокусом (пробел, Return)">Открыть слово</button>`
+                : `<button class="practice-skip-btn practice-hint-btn"${getDockButtonAttrs('open')} onclick="revealNextHiddenWordInOrder()" ${canOpenNext ? '' : 'disabled'} title="Открыть следующее скрытое слово по порядку; с фокусом — все скрытые слова до слова под фокусом (Return)">Открыть слово</button>`;
             const primaryLabel = circlePicking ? 'Готово'
                 : isCircle ? getPracticeCirclePrimaryLabel(progress)
                 : !progress || progress.total === 0
@@ -16130,10 +16477,10 @@
             // стало в «Строке по кругу» (v167), с v191 — и во всём термине.
             // В ряду надпись короче: «Показать все скрытые слова» рядом с
             // «Открыть слово» на 375 px обрезалась бы многоточием.
-            const focusPrimaryButton = `<button class="practice-primary-btn" onclick="focusNextPracticeWord()" ${canFocusNext ? '' : 'disabled'} title="Перевести фокус на следующее слово, не открывая текущее">Фокус на следующем слове</button>`;
+            const focusPrimaryButton = `<button class="practice-primary-btn"${getDockButtonAttrs('primary')} onclick="focusNextPracticeWord()" ${canFocusNext ? '' : 'disabled'} title="Перевести фокус на следующее слово, не открывая текущее">Фокус на следующем слове</button>`;
             const revealAllRowLabel = !isCircle && !circlePicking && progress && progress.total > 0 && !progress.allRevealed
                 ? 'Показать все слова' : primaryLabel;
-            const revealAllRowButton = `<button class="practice-skip-btn" ${primaryAction ? `onclick="${primaryAction}"` : 'disabled'} title="${isCircle ? 'Открыть или снова спрятать все слова строки' : 'Показать все скрытые слова или спрятать их снова'}">${revealAllRowLabel}</button>`;
+            const revealAllRowButton = `<button class="practice-skip-btn"${getDockButtonAttrs('reveal')} ${primaryAction ? `onclick="${primaryAction}"` : 'disabled'} title="${isCircle ? 'Открыть или снова спрятать все слова строки' : 'Показать все скрытые слова или спрятать их снова'}">${revealAllRowLabel}</button>`;
 
             // ——— Полотно изучения (v163) ———
             // Практика (все четыре вида) и «Выбор» — один экран: сверху ряд значков
@@ -16159,6 +16506,7 @@
                         <span class="practice-textsize-label" id="practiceTextScaleLabel">${Math.round((state.practiceTextScale || 1) * 100)}%</span>
                     </div>
                     ${isPracticeLayout ? renderPracticeDotSizeRow() : ''}
+                    ${isPracticeLayout ? renderPracticeDockResetRow() : ''}
                 </div>
             ` : '';
             // Значки (назад, «сложный», размер, озвучка, правка, подсказка…) с v164
@@ -16251,10 +16599,10 @@
                             </div>
                         ` : ''}
                         ${showAssistRow ? focusPrimaryButton
-                            : `<button class="practice-primary-btn" disabled>${primaryLabel}</button>`}
+                            : `<button class="practice-primary-btn"${getDockButtonAttrs('primary')} disabled>${primaryLabel}</button>`}
                         <div class="practice-nav-row practice-nav-arrows${line ? ' practice-nav-lines' : ''}">
-                            <button class="practice-nav-btn" onclick="${line ? 'stepPracticeLine(-1)' : 'navigateToTerm(-1)'}" ${(line ? line.index > 0 || nav.hasPrev : nav.hasPrev) ? '' : 'disabled'} title="${line ? 'Предыдущая строка (←)' : 'Предыдущий материал (←)'}">‹</button>
-                            <button class="practice-nav-btn" onclick="${line ? 'stepPracticeLine(1)' : 'navigateToTerm(1)'}" ${(line ? line.index < line.count - 1 || nav.hasNext : nav.hasNext) ? '' : 'disabled'} title="${line ? 'Следующая строка (→)' : 'Следующий материал (→)'}">›</button>
+                            <button class="practice-nav-btn"${getDockButtonAttrs('prev')} onclick="${line ? 'stepPracticeLine(-1)' : 'navigateToTerm(-1)'}" ${(line ? line.index > 0 || nav.hasPrev : nav.hasPrev) ? '' : 'disabled'} title="${line ? 'Предыдущая строка (←)' : 'Предыдущий материал (←)'}">‹</button>
+                            <button class="practice-nav-btn"${getDockButtonAttrs('next')} onclick="${line ? 'stepPracticeLine(1)' : 'navigateToTerm(1)'}" ${(line ? line.index < line.count - 1 || nav.hasNext : nav.hasNext) ? '' : 'disabled'} title="${line ? 'Следующая строка (→)' : 'Следующий материал (→)'}">›</button>
                         </div>
                     </div>
                 </div>
@@ -22981,6 +23329,7 @@
         loadFlashcardDoubleTap();
         loadFlashcardFrontTimer();
         loadPracticeDot();
+        loadPracticeDockOffsets();
         loadFlashcardDot();
         // §js-startup — запуск, диспетчер клавиатуры, loadData
         // Остатки автоматической озвучки (до v138): выбор голоса и скорости.

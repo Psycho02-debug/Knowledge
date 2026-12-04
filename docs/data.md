@@ -1,7 +1,7 @@
 # Состояние и данные
 
 > **Когда читать:** правка `state`, полей материала, ключей `localStorage`, индексов слов, записи на диск и запуска.  
-> **Версия:** v198 (2026-12-02). Место в коде — метка `§…` или имя функции (`grep -n "§css-…\|function имя(" index.html`).  
+> **Версия:** v200 (2026-12-04). Место в коде — метка `§…` или имя функции (`grep -n "§css-…\|function имя(" index.html`).  
 > **Связано:** [rendering.md](rendering.md) — кто читает данные при отрисовке, [practice.md](practice.md), [audio.md](audio.md) — пометка звука · наверх: [CLAUDE.md](../CLAUDE.md), [ARCHITECTURE.md](../ARCHITECTURE.md)
 
 ## Состояние
@@ -64,6 +64,7 @@
 | `flashcardFrontTimer` | `{enabled, seconds, backSeconds}` — «⏳ Таймер карточек» в режиме «Карточки»: лицо 1–5 с (v196), оборот 1–10 с, потом следующая карточка (v198); читается при запуске, пишется сразу. Рядом `flashcardFrontTimerOpen` — панель открыта, на диск не пишется |
 | `practiceDot` | `{ enabled, x, y, size }` — круг фокуса на полотне практики (v192): включён ли, центр в долях окна, диаметр 48–220 px; читается при запуске, пишется в конце перетаскивания и когда отпустили ползунок размера (v193) |
 | `flashcardDot` | `{ x, y }` или `null` — куда перетащили круглую «Дальше» «Карточек» (v194), центр в долях окна; `null` — на своём месте |
+| `practiceDockOffsets` | `{ раскладка: { id: {x, y} } }` — куда перетащили кнопки дока практики (v200): сдвиг в px от своего места; раскладка `portrait` / `portrait-circle` / `landscape`, id — `reveal`, `open`, `primary`, `prev`, `next`. Пусто — все на местах |
 | `learningGuideOpen` | Раскрытые справки на экране «Обучение» |
 
 ### Переменные вне `state`
@@ -109,6 +110,7 @@
 | `flashcardAutoReveal` | JSON `{ enabled, seconds }` — «⏱ Автооткрытие» в режиме «Карточки»: включено ли и сколько секунд держать оборот (0,5, 0,7, 1, дальше шаг 0,5 до 5 и 1 до 60; 0,7 — с v183) | `toggleFlashcardAutoReveal()`, `changeFlashcardAutoRevealSeconds()`, сразу; читает `loadFlashcardAutoReveal()` при запуске |
 | `practiceDot` | JSON `{ enabled, x, y, size }` — круг фокуса в практике (v192) | `togglePracticeDot()`, конец перетаскивания, `commitPracticeDotSize()` (ползунок в «Aa», v193); читает `loadPracticeDot()` при запуске |
 | `flashcardDot` | JSON `{ x, y }` — место круглой «Дальше» «Карточек» (v194) | конец перетаскивания (`finishFlashcardDotGesture`); читает `loadFlashcardDot()` при запуске |
+| `practiceDockOffsets` | JSON `{"portrait":{"primary":{"x":10,"y":-200}}}` — сдвиг кнопок дока практики по раскладке и кнопке (v200) | конец перетаскивания (`practiceDockPointerUp`), `resetPracticeDockOffsets()` («↺ На место» в «Aa»); читает `loadPracticeDockOffsets()` при запуске |
 | `flashcardDoubleTap` | `'1'` / `'0'` — «2× Двойной тап» в режиме «Карточки»: «Дальше» сначала открывает оборот, второе — следующая карточка (v188) | `toggleFlashcardDoubleTap()`, сразу; читает `loadFlashcardDoubleTap()` при запуске |
 | `flashcardFrontTimer` | `{"enabled":true,"seconds":3,"backSeconds":3}` — «⏳ Таймер карточек»: лицо видно N с (1–5), карточка открывается сама (v196), оборот виден M с (1–10, кнопки 2/3/5/7/10), потом следующая карточка до финиша (v198) | `toggleFlashcardFrontTimer()`, `setFlashcardFrontTimerSeconds()`, `setFlashcardBackTimerSeconds()`, сразу; читает `loadFlashcardFrontTimer()` при запуске |
 | `audioPlayerRate` | Скорость плеера озвучки — одно из `AUDIO_PLAYER_RATES`: от `'0.5'` до `'2'`; чужое значение читается как `1` | `setAudioPlayerRate()`, по выбору в списке |
